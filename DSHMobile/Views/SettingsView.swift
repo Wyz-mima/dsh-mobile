@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var vm: ChatViewModel
     @Environment(\.dismiss) var dismiss
+    @State private var showEndpoints = false
     var body: some View {
         NavigationStack {
             Form {
@@ -26,6 +27,21 @@ struct SettingsView: View {
                     Stepper("上下文长度：\(vm.settings.maxContext)", value: $vm.settings.maxContext, in: 1...100)
                     Stepper("最大工具轮次：\(vm.settings.maxToolTurns)", value: $vm.settings.maxToolTurns, in: 1...20)
                 }
+                Section("能力与多模态") {
+                    Button {
+                        showEndpoints = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "sparkles").foregroundStyle(.blue)
+                            Text("自定义能力 / 模型（绘图·视频·语音）")
+                            Spacer()
+                            Text("\(vm.settings.endpoints.filter { $0.enabled }.count)").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Toggle("队列逐条发送（流式不打架）", isOn: $vm.settings.streamQueue)
+                    Toggle("自动识别回复里的图片/视频/音频", isOn: $vm.settings.autoDetectMedia)
+                }
                 Section("其他") {
                     Picker("运行模式", selection: $vm.settings.mode) {
                         ForEach(RunMode.allCases) { Text($0.rawValue).tag($0) }
@@ -41,6 +57,7 @@ struct SettingsView: View {
             .navigationTitle("设置").toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("完成") { vm.saveCfg(); dismiss() } }
             }
+            .sheet(isPresented: $showEndpoints) { EndpointsView().environmentObject(vm) }
         }
     }
 }

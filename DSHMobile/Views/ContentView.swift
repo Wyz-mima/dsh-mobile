@@ -6,6 +6,7 @@ struct ContentView: View {
     @State private var showPlugins = false
     @State private var showSandbox = false
     @State private var showSessions = false
+    @State private var showEndpoints = false
     @State private var input = ""
 
     var body: some View {
@@ -33,6 +34,51 @@ struct ContentView: View {
                     }
                     .background(.ultraThinMaterial)
 
+                    // 能力快捷选择（图片/视频/语音一键调用）
+                    let caps = vm.settings.endpoints.filter { $0.enabled }
+                    if !caps.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                chip("💬 对话", on: vm.settings.activeEndpointID == nil) {
+                                    vm.settings.activeEndpointID = nil; vm.saveCfg()
+                                }
+                                ForEach(caps) { ep in
+                                    chip("\(ep.kind.label)·\(ep.name)", on: vm.settings.activeEndpointID == ep.id && ep.kind == .chat) {
+                                        if ep.kind == .chat {
+                                            vm.settings.activeEndpointID = ep.id; vm.saveCfg()
+                                        } else {
+                                            // 生成类：点一下用当前输入生成
+                                            let t = input.trimmingCharacters(in: .whitespacesAndNewlines)
+                                            if !t.isEmpty { input = ""; vm.enqueue(t, endpointID: ep.id) }
+                                            else { vm.statusText = "先输入描述，再点此\(ep.kind.label)" }
+                                        }
+                                    }
+                                }
+                            }.padding(.horizontal, 14).padding(.bottom, 8)
+                        }
+                    }
+
+                    // 队列 / 状态条
+                    if !vm.queue.isEmpty || !vm.statusText.isEmpty || !vm.generatingKind.isEmpty {
+                        HStack(spacing: 8) {
+                            if !vm.generatingKind.isEmpty {
+                                ProgressView().scaleEffect(0.7)
+                                Text("正在\(vm.generatingKind)…").font(.caption2)
+                            } else if vm.isBusy {
+                                ProgressView().scaleEffect(0.7)
+                                Text("处理中").font(.caption2)
+                            }
+                            if !vm.queue.isEmpty { Text("队列 \(vm.queue.count)").font(.caption2).foregroundStyle(.orange) }
+                            if !vm.statusText.isEmpty { Text(vm.statusText).font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
+                            Spacer()
+                            if !vm.queue.isEmpty {
+                                Button("清空") { vm.clearQueue() }.font(.caption2)
+                            }
+                        }
+                        .padding(.horizontal, 14).padding(.vertical, 5)
+                        .background(.ultraThinMaterial)
+                    }
+
                     // 消息列表
                     ScrollView {
                         LazyVStack(spacing: 12) {
@@ -48,11 +94,11 @@ struct ContentView: View {
                             .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.15)))
                         Button {
                             let t = input; input = ""
-                            Task { await vm.send(t) }
+                            vm.enqueue(t)
                         } label: {
                             Image(systemName: "arrow.up.circle.fill").font(.system(size: 30))
                                 .foregroundStyle(.blue)
-                        }.disabled(vm.isBusy || input.isEmpty)
+                        }.disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                     .padding(12).background(.ultraThinMaterial)
                 }
@@ -62,6 +108,7 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 4) {
+                        Button { showEndpoints = true } label: { Image(systemName: "sparkles") }
                         Button { showPlugins = true } label: { Image(systemName: "puzzlepiece.extension") }
                         Button { showSandbox = true } label: { Image(systemName: "terminal") }
                         Button { showSessions = true } label: { Image(systemName: "bubble.left.and.bubble.right") }
@@ -74,6 +121,7 @@ struct ContentView: View {
         .sheet(isPresented: $showPlugins) { PluginsView().environmentObject(vm) }
         .sheet(isPresented: $showSandbox) { SandboxView() }
         .sheet(isPresented: $showSessions) { SessionsView().environmentObject(vm) }
+        .sheet(isPresented: $showEndpoints) { EndpointsView().environmentObject(vm) }
         .onAppear { vm.resumeIfNeeded(); if vm.settings.keepAlive { KeepAliveService.shared.start() } }
     }
 
@@ -89,7 +137,7 @@ struct ContentView: View {
     }
 }
 
-// 消息气泡：思考过程默认展开可见
+// 消息气泡：思考过程默认展开 + 多模态渲染
 struct MessageBubble: View {
     let message: ChatMessage
     @State private var showReasoning = true
@@ -110,8 +158,15 @@ struct MessageBubble: View {
                 }
                 if !message.content.isEmpty {
                     Text(message.content).textSelection(.enabled)
-                } else if message.role == "assistant" && message.reasoning.isEmpty {
-                    ProgressView()
+                    if message.streaming { ProgressView().scaleEffect(0.6) }
+                } else if message.role == "assistant" && message.reasoning.isEmpty && message.streaming {
+                    HStack(spacing: 6) { ProgressView().scaleEffect(0.6); Text("生成中…").font(.caption2).foregroundStyle(.secondary) }
+                }
+                // 多模态附件
+                if !message.attachments.isEmpty {
+                    VStack(spacing: 10) {
+                        ForEach(message.attachments) { att in MediaAttachmentView(att: att) }
+                    }
                 }
             }
             .padding(12)

@@ -21,9 +21,12 @@
     <array>
         <string>com.dshmobile.keepalive</string>
     </array>
+    <!-- 保存图片到相册 -->
+    <key>NSPhotoLibraryAddUsageDescription</key><string>保存生成的图片到相册</string>
+    <!-- 能力放宽：允许用户接任意 http/https 端点（含自建服务、局域网） -->
     <key>NSAppTransportSecurity</key>
     <dict>
-        <key>NSAllowsArbitraryLoads</key><false/>
+        <key>NSAllowsArbitraryLoads</key><true/>
         <key>NSAllowsLocalNetworking</key><true/>
     </dict>
 </dict>

@@ -1,6 +1,55 @@
 import Foundation
 import SwiftUI
 
+// MARK: - 媒体类型（图片/视频/音频）
+enum MediaKind: String, Codable, Hashable, CaseIterable {
+    case image, video, audio, file
+    var icon: String {
+        switch self {
+        case .image: return "photo"
+        case .video: return "video"
+        case .audio: return "waveform"
+        case .file: return "doc"
+        }
+    }
+    var label: String {
+        switch self {
+        case .image: return "图片"
+        case .video: return "视频"
+        case .audio: return "音频"
+        case .file: return "文件"
+        }
+    }
+}
+
+// 一个媒体附件：优先 url，其次 base64 内联数据
+struct MediaAttachment: Identifiable, Codable, Hashable {
+    let id: UUID
+    var kind: MediaKind
+    var url: String          // 远程地址（https/http/file/data）
+    var base64: String       // 内联 base64（无 data: 前缀）
+    var mime: String
+    var name: String
+    var alt: String
+
+    init(id: UUID = UUID(), kind: MediaKind, url: String = "", base64: String = "",
+         mime: String = "", name: String = "", alt: String = "") {
+        self.id = id; self.kind = kind; self.url = url; self.base64 = base64
+        self.mime = mime; self.name = name; self.alt = alt
+    }
+
+    // 真正可供 UI 加载的地址
+    var loadURL: URL? {
+        if !url.isEmpty { return URL(string: url) }
+        if !base64.isEmpty {
+            let prefix = "data:\(mime.isEmpty ? "application/octet-stream" : mime);base64,"
+            return URL(string: prefix + base64)
+        }
+        return nil
+    }
+    var isRemote: Bool { !url.hasPrefix("data:") && (url.hasPrefix("http") || url.hasPrefix("file:")) }
+}
+
 // MARK: - 消息
 struct ChatMessage: Identifiable, Codable, Hashable {
     let id: UUID
@@ -8,11 +57,37 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var content: String
     var reasoning: String     // 思考过程
     var traces: [ToolTrace]   // 工具调用轨迹
+    var attachments: [MediaAttachment]  // 多模态产物
     var createdAt: Date
+    var streaming: Bool       // 正在流式输出
 
-    init(id: UUID = UUID(), role: String, content: String = "", reasoning: String = "", traces: [ToolTrace] = []) {
+    init(id: UUID = UUID(), role: String, content: String = "", reasoning: String = "",
+         traces: [ToolTrace] = [], attachments: [MediaAttachment] = [], streaming: Bool = false) {
         self.id = id; self.role = role; self.content = content
-        self.reasoning = reasoning; self.traces = traces; self.createdAt = Date()
+        self.reasoning = reasoning; self.traces = traces; self.attachments = attachments
+        self.createdAt = Date(); self.streaming = streaming
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, role, content, reasoning, traces, attachments, createdAt, streaming
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        role = try c.decode(String.self, forKey: .role)
+        content = (try? c.decode(String.self, forKey: .content)) ?? ""
+        reasoning = (try? c.decode(String.self, forKey: .reasoning)) ?? ""
+        traces = (try? c.decode([ToolTrace].self, forKey: .traces)) ?? []
+        attachments = (try? c.decode([MediaAttachment].self, forKey: .attachments)) ?? []
+        createdAt = (try? c.decode(Date.self, forKey: .createdAt)) ?? Date()
+        streaming = (try? c.decode(Bool.self, forKey: .streaming)) ?? false
+    }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id); try c.encode(role, forKey: .role)
+        try c.encode(content, forKey: .content); try c.encode(reasoning, forKey: .reasoning)
+        try c.encode(traces, forKey: .traces); try c.encode(attachments, forKey: .attachments)
+        try c.encode(createdAt, forKey: .createdAt); try c.encode(streaming, forKey: .streaming)
     }
 }
 
@@ -34,6 +109,14 @@ struct ChatSession: Identifiable, Codable {
     var createdAt: Date
     init(id: UUID = UUID(), title: String = "新会话", messages: [ChatMessage] = []) {
         self.id = id; self.title = title; self.messages = messages; self.createdAt = Date()
+    }
+    enum CodingKeys: String, CodingKey { case id, title, messages, createdAt }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        title = (try? c.decode(String.self, forKey: .title)) ?? "新会话"
+        messages = (try? c.decode([ChatMessage].self, forKey: .messages)) ?? []
+        createdAt = (try? c.decode(Date.self, forKey: .createdAt)) ?? Date()
     }
 }
 
@@ -61,6 +144,70 @@ struct Plugin: Identifiable, Codable, Hashable {
     init(id: UUID = UUID(), name: String, desc: String = "", code: String, language: String = "js", parameters: [String: Any] = [:]) {
         self.id = id; self.name = name; self.desc = desc; self.code = code; self.language = language
         self.paramsJSON = (try? JSONSerialization.data(withJSONObject: parameters)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+    }
+}
+
+// MARK: - 自定义能力端点（图像/视频/音频/任意 OpenAI 兼容模型）
+enum CapabilityKind: String, Codable, CaseIterable, Identifiable {
+    case chat, image, video, audio, whisper, embedding
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .chat: return "对话"
+        case .image: return "绘图"
+        case .video: return "视频"
+        case .audio: return "语音合成"
+        case .whisper: return "语音识别"
+        case .embedding: return "向量"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .chat: return "bubble.left"
+        case .image: return "photo"
+        case .video: return "video"
+        case .audio: return "speaker.wave.2"
+        case .whisper: return "mic"
+        case .embedding: return "number"
+        }
+    }
+}
+
+struct CustomEndpoint: Identifiable, Codable, Hashable {
+    let id: UUID
+    var name: String
+    var kind: CapabilityKind
+    var baseURL: String       // 例 https://api.xxx.com/v1
+    var apiKey: String
+    var model: String
+    var path: String          // 例 /images/generations，留空则按 kind 自动推断
+    var extraBody: String     // 额外 JSON 字段字符串，如 {"size":"1024x1024"}
+    var enabled: Bool
+
+    init(id: UUID = UUID(), name: String, kind: CapabilityKind, baseURL: String,
+         apiKey: String = "", model: String = "", path: String = "",
+         extraBody: String = "", enabled: Bool = true) {
+        self.id = id; self.name = name; self.kind = kind; self.baseURL = baseURL
+        self.apiKey = apiKey; self.model = model; self.path = path
+        self.extraBody = extraBody; self.enabled = enabled
+    }
+
+    // 自动推断默认路径
+    var resolvedPath: String {
+        if !path.isEmpty { return path }
+        switch kind {
+        case .chat: return "/chat/completions"
+        case .image: return "/images/generations"
+        case .video: return "/videos/generations"
+        case .audio: return "/audio/speech"
+        case .whisper: return "/audio/transcriptions"
+        case .embedding: return "/embeddings"
+        }
+    }
+    var fullURL: String {
+        let b = baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let p = resolvedPath.hasPrefix("/") ? resolvedPath : "/" + resolvedPath
+        return b + p
     }
 }
 
@@ -95,6 +242,36 @@ struct AppSettings: Codable {
     var keepAlive: Bool = true
     var useLocalBackend: Bool = false
     var localBackendURL: String = "http://127.0.0.1:8000"
+    var endpoints: [CustomEndpoint] = []       // 用户自定义能力
+    var activeEndpointID: UUID? = nil          // 当前选中的对话端点
+    var autoDetectMedia: Bool = true           // 自动识别文本中的媒体链接
+    var streamQueue: Bool = true               // 队列逐条发送
+
+    enum CodingKeys: String, CodingKey {
+        case baseURL, apiKey, model, reasoningEffort, maxContext, maxToolTurns
+        case systemPrompt, mode, agentEnabled, keepAlive, useLocalBackend
+        case localBackendURL, endpoints, activeEndpointID, autoDetectMedia, streamQueue
+    }
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        baseURL = (try? c.decode(String.self, forKey: .baseURL)) ?? "https://api.deepseek.com"
+        apiKey = (try? c.decode(String.self, forKey: .apiKey)) ?? ""
+        model = (try? c.decode(String.self, forKey: .model)) ?? "deepseek-chat"
+        reasoningEffort = (try? c.decode(String.self, forKey: .reasoningEffort)) ?? "none"
+        maxContext = (try? c.decode(Int.self, forKey: .maxContext)) ?? 20
+        maxToolTurns = (try? c.decode(Int.self, forKey: .maxToolTurns)) ?? 5
+        systemPrompt = (try? c.decode(String.self, forKey: .systemPrompt)) ?? ""
+        mode = (try? c.decode(RunMode.self, forKey: .mode)) ?? .standard
+        agentEnabled = (try? c.decode(Bool.self, forKey: .agentEnabled)) ?? true
+        keepAlive = (try? c.decode(Bool.self, forKey: .keepAlive)) ?? true
+        useLocalBackend = (try? c.decode(Bool.self, forKey: .useLocalBackend)) ?? false
+        localBackendURL = (try? c.decode(String.self, forKey: .localBackendURL)) ?? "http://127.0.0.1:8000"
+        endpoints = (try? c.decode([CustomEndpoint].self, forKey: .endpoints)) ?? []
+        activeEndpointID = (try? c.decode(UUID.self, forKey: .activeEndpointID))
+        autoDetectMedia = (try? c.decode(Bool.self, forKey: .autoDetectMedia)) ?? true
+        streamQueue = (try? c.decode(Bool.self, forKey: .streamQueue)) ?? true
+    }
 }
 
 // MARK: - 断点标记
@@ -102,4 +279,15 @@ struct PendingTask: Codable {
     var sessionID: UUID
     var text: String
     var at: Date
+}
+
+// MARK: - 发送队列项
+struct QueueItem: Identifiable, Codable {
+    let id: UUID
+    var text: String
+    var endpointID: UUID?
+    var at: Date
+    init(id: UUID = UUID(), text: String, endpointID: UUID? = nil, at: Date = Date()) {
+        self.id = id; self.text = text; self.endpointID = endpointID; self.at = at
+    }
 }

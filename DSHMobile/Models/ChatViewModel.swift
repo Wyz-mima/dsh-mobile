@@ -8,16 +8,26 @@ final class ChatViewModel: ObservableObject {
     @Published var settings: AppSettings
     @Published var isBusy = false
     @Published var statusText = ""
+    @Published var queue: [QueueItem] = []          // 待发送队列（可视化）
+    @Published var generatingKind: String = ""      // 当前生成类型提示
 
     let pluginStore = PluginStore()
     private let sandbox = SandboxService.default
     private let sessKey = "dsh_sessions"
     private let cfgKey = "dsh_settings"
     private let pendingKey = "dsh_pending"
+    private let queueKey = "dsh_queue"
+    private var processing = false
 
     var current: ChatSession {
         get { sessions.first { $0.id == currentID } ?? sessions[0] }
         set { if let i = sessions.firstIndex(where: { $0.id == currentID }) { sessions[i] = newValue } }
+    }
+
+    // 当前选中的对话端点（若选了自定义 chat 端点则用它，否则用主设置）
+    var activeChatEndpoint: CustomEndpoint? {
+        guard let id = settings.activeEndpointID else { return nil }
+        return settings.endpoints.first { $0.id == id && $0.enabled && $0.kind == .chat }
     }
 
     init() {
@@ -29,10 +39,13 @@ final class ChatViewModel: ObservableObject {
         } else {
             let s = ChatSession(); sessions = [s]; currentID = s.id
         }
+        if let d = UserDefaults.standard.data(forKey: queueKey),
+           let q = try? JSONDecoder().decode([QueueItem].self, from: d) { queue = q }
     }
 
     func saveCfg() { if let d = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(d, forKey: cfgKey) } }
     func saveSessions() { if let d = try? JSONEncoder().encode(sessions) { UserDefaults.standard.set(d, forKey: sessKey) } }
+    private func saveQueue() { if let d = try? JSONEncoder().encode(queue) { UserDefaults.standard.set(d, forKey: queueKey) } }
 
     func newSession() { let s = ChatSession(); sessions.append(s); currentID = s.id; saveSessions() }
     func deleteSession(_ s: ChatSession) {
@@ -41,20 +54,63 @@ final class ChatViewModel: ObservableObject {
         if currentID == s.id { currentID = sessions[0].id }
         saveSessions()
     }
+    func clearQueue() { queue.removeAll(); saveQueue(); statusText = "已清空队列" }
 
-    // 发送消息：支持 Agent 工具循环、思考可见、断点续跑
+    // 入口：入队（流式逐条），或直接执行
+    func enqueue(_ text: String, endpointID: UUID? = nil) {
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        queue.append(QueueItem(text: text, endpointID: endpointID))
+        saveQueue()
+        statusText = "已入队 \(queue.count) 条"
+        if settings.streamQueue { Task { await drainQueue() } }
+    }
+
+    // 单独发送（立即执行，跳过队列）——保留兼容
     func send(_ text: String, resume: Bool = false) async {
+        await perform(text, resume: resume, endpointID: nil)
+    }
+
+    // 串行消费队列
+    private func drainQueue() async {
+        guard !processing else { return }
+        processing = true
+        defer { processing = false }
+        while !queue.isEmpty {
+            let item = queue.removeFirst(); saveQueue()
+            statusText = "处理中 · 还剩 \(queue.count) 条"
+            await perform(item.text, resume: false, endpointID: item.endpointID)
+        }
+        statusText = isBusy ? "" : "就绪"
+    }
+
+    // 核心执行：判断是生成端点还是普通对话
+    private func perform(_ text: String, resume: Bool, endpointID: UUID?) async {
         guard !text.isEmpty, !isBusy else { return }
         isBusy = true; defer { isBusy = false }
+
+        // 生成类端点（图片/视频/音频）
+        if let eid = endpointID,
+           let ep = settings.endpoints.first(where: { $0.id == eid }), ep.enabled {
+            await runGeneration(text, endpoint: ep, resume: resume)
+            return
+        }
+
+        // 普通对话（含自定义 chat 端点）
+        var s = current
         if !resume {
-            var s = current
             s.messages.append(ChatMessage(role: "user", content: text))
             if s.title == "新会话" { s.title = String(text.prefix(18)) }
-            s.messages.append(ChatMessage(role: "assistant"))
+            s.messages.append(ChatMessage(role: "assistant", streaming: true))
             current = s; saveSessions()
         }
-        // 断点标记
         UserDefaults.standard.set(try? JSONEncoder().encode(PendingTask(sessionID: currentID, text: text, at: Date())), forKey: pendingKey)
+
+        let useCustom = activeChatEndpoint != nil && !settings.useLocalBackend
+        let base = useCustom ? activeChatEndpoint!.baseURL
+                    : (settings.useLocalBackend ? settings.localBackendURL : settings.baseURL)
+        let key = useCustom ? activeChatEndpoint!.apiKey : settings.apiKey
+        let model = useCustom ? activeChatEndpoint!.model : settings.model
+        let effort = (settings.useLocalBackend || useCustom) ? nil : settings.reasoningEffort
 
         var msgs: [[String: Any]] = [
             ["role": "system", "content": (settings.mode.systemHint + "\n" + settings.systemPrompt).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -65,14 +121,10 @@ final class ChatViewModel: ObservableObject {
         let clipped = history.count > N ? Array(history.suffix(N)) : history
         for m in clipped { msgs.append(["role": m.role, "content": m.content]) }
 
-        let tools = settings.agentEnabled ? pluginStore.toolDefinitions() : []
-        let base = settings.useLocalBackend ? settings.localBackendURL : settings.baseURL
-        let effort = settings.useLocalBackend ? nil : settings.reasoningEffort
-
+        let tools = settings.agentEnabled && !useCustom ? pluginStore.toolDefinitions() : []
         if settings.agentEnabled && !tools.isEmpty {
-            // 用非流式循环拿 tool_calls
             for _ in 0..<max(1, settings.maxToolTurns) {
-                let resp = await APIService.once(baseURL: base, apiKey: settings.apiKey, model: settings.model,
+                let resp = await APIService.once(baseURL: base, apiKey: key, model: model,
                                                  messages: msgs, tools: tools, localBackend: settings.useLocalBackend,
                                                  reasoningEffort: effort)
                 guard let obj = resp,
@@ -94,7 +146,6 @@ final class ChatViewModel: ObservableObject {
                         updateAssistant { $0.traces.append(ToolTrace(type: "result", name: name, data: "{\"error\":\"插件不存在\"}")) }
                         continue
                     }
-                    // 按插件语言分派：Python 走 Pyodide，JS 走 JavaScriptCore
                     let payload: [String: Any]
                     if plugin.language == "python" {
                         let r = await PythonSandboxService.shared.run(code: plugin.code, input: args)
@@ -108,14 +159,14 @@ final class ChatViewModel: ObservableObject {
                     msgs.append(["role": "tool", "tool_call_id": tc["id"] as? String ?? "", "content": pretty(payload)])
                 }
                 msgs.append(["role": "assistant", "content": content, "tool_calls": assistantToolCalls])
-                updateAssistant { a in a.content = ""; a.reasoning = "" }  // 下一轮重新生成最终答复
+                updateAssistant { a in a.content = ""; a.reasoning = "" }
             }
         } else {
-            // 纯流式对话
-            await APIService.stream(baseURL: base, apiKey: settings.apiKey, model: settings.model,
+            await APIService.stream(baseURL: base, apiKey: key, model: model,
                                     messages: msgs, reasoningEffort: effort, tools: nil,
-                                    localBackend: settings.useLocalBackend) { ev in
-                Task { @MainActor in
+                                    localBackend: settings.useLocalBackend) { [weak self] ev in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
                     self.updateAssistant { a in
                         if let e = ev.error { a.content += "\n⚠️ \(e)" }
                         a.reasoning += ev.reasoning
@@ -124,13 +175,53 @@ final class ChatViewModel: ObservableObject {
                 }
             }
         }
+        finalizeAssistant()
+    }
+
+    private func runGeneration(_ text: String, endpoint: CustomEndpoint, resume: Bool) async {
+        generatingKind = endpoint.kind.label
+        defer { generatingKind = "" }
+        var s = current
+        if !resume {
+            s.messages.append(ChatMessage(role: "user", content: text))
+            if s.title == "新会话" { s.title = String(text.prefix(18)) }
+            s.messages.append(ChatMessage(role: "assistant", streaming: true, content: "🎨 正在\(endpoint.kind.label)…"))
+            current = s; saveSessions()
+        }
+        let r = await GenerationService.generate(prompt: text, endpoint: endpoint)
+        updateAssistant { a in
+            a.streaming = false
+            if let e = r.error { a.content = "⚠️ \(e)" }
+            else {
+                a.content = r.text.isEmpty ? "✅ 已生成 \(r.attachments.count) 个\(endpoint.kind.label)" : r.text
+                a.attachments = r.attachments
+                if self.settings.autoDetectMedia {
+                    let extra = MediaDetector.detect(from: a.content)
+                    var ids = Set(a.attachments.map { $0.id })
+                    for x in extra where !ids.contains(x.id) { a.attachments.append(x); ids.insert(x.id) }
+                }
+            }
+        }
+        UserDefaults.standard.set(nil, forKey: pendingKey)
+        saveSessions()
+    }
+
+    private func finalizeAssistant() {
+        updateAssistant { a in
+            a.streaming = false
+            if self.settings.autoDetectMedia {
+                let found = MediaDetector.detect(from: a.content)
+                var ids = Set(a.attachments.map { $0.id })
+                for x in found where !ids.contains(x.id) { a.attachments.append(x); ids.insert(x.id) }
+            }
+        }
         UserDefaults.standard.set(nil, forKey: pendingKey)
         saveSessions()
     }
 
     private func updateAssistant(_ block: (inout ChatMessage) -> Void) {
         var s = current
-        guard var idx = s.messages.indices.last, s.messages[idx].role == "assistant" else { return }
+        guard let idx = s.messages.indices.last, s.messages[idx].role == "assistant" else { return }
         block(&s.messages[idx])
         current = s
     }
@@ -140,14 +231,13 @@ final class ChatViewModel: ObservableObject {
         return s
     }
 
-    // 断点续跑：App 启动时检查未完成任务
+    // 断点续跑
     func resumeIfNeeded() {
         guard let d = UserDefaults.standard.data(forKey: pendingKey),
               let p = try? JSONDecoder().decode(PendingTask.self, from: d),
               Date().timeIntervalSince(p.at) < 86400,
               let s = sessions.first(where: { $0.id == p.sessionID }) else { return }
         currentID = s.id
-        // 去掉中断时的空助手消息
         var s2 = s
         if let last = s2.messages.last, last.role == "assistant", last.content.isEmpty { s2.messages.removeLast() }
         if let i = sessions.firstIndex(where: { $0.id == s.id }) { sessions[i] = s2 }

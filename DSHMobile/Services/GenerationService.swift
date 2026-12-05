@@ -1,0 +1,94 @@
+import Foundation
+
+// 通用生成服务：调图像/视频/音频模型（OpenAI 兼容 + 常见变体），返回媒体附件或二进制
+struct GenerationService {
+
+    struct Result {
+        var attachments: [MediaAttachment] = []
+        var text: String = ""
+        var error: String? = nil
+    }
+
+    // 调用自定义生成端点
+    static func generate(prompt: String, endpoint: CustomEndpoint) async -> Result {
+        guard let url = URL(string: endpoint.fullURL) else { return Result(error: "URL 无效：\(endpoint.fullURL)") }
+
+        var body: [String: Any]
+        switch endpoint.kind {
+        case .image:
+            body = ["model": endpoint.model.isEmpty ? "dall-e-3" : endpoint.model,
+                    "prompt": prompt, "n": 1, "response_format": "url"]
+        case .video:
+            body = ["model": endpoint.model.isEmpty ? "sora-1" : endpoint.model, "prompt": prompt]
+        case .audio:
+            body = ["model": endpoint.model.isEmpty ? "tts-1" : endpoint.model,
+                    "input": prompt, "voice": "alloy", "response_format": "mp3"]
+        case .whisper:
+            return Result(error: "语音识别需上传文件，请用文件插件")
+        case .embedding:
+            body = ["model": endpoint.model, "input": prompt]
+        case .chat:
+            body = ["model": endpoint.model, "messages": [["role": "user", "content": prompt]], "stream": false]
+        }
+
+        // 合并用户额外字段
+        if !endpoint.extraBody.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           let d = endpoint.extraBody.data(using: .utf8),
+           let extra = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] {
+            for (k, v) in extra { body[k] = v }
+        }
+
+        guard let json = try? JSONSerialization.data(withJSONObject: body) else { return Result(error: "请求体序列化失败") }
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if !endpoint.apiKey.isEmpty { req.setValue("Bearer \(endpoint.apiKey)", forHTTPHeaderField: "Authorization") }
+        req.httpBody = json
+        req.timeoutInterval = 300  // 视频生成可能很慢
+
+        do {
+            let (data, resp) = try await URLSession.shared.data(for: req)
+            if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
+                let msg = String(data: data, encoding: .utf8)?.prefix(300) ?? ""
+                return Result(error: "HTTP \(http.statusCode) \(msg)")
+            }
+
+            // 音频接口常直接返回二进制
+            let ctype = (resp as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Type") ?? ""
+            if endpoint.kind == .audio && (!ctype.contains("json") || ctype.contains("audio")) {
+                let mime = ctype.isEmpty ? "audio/mpeg" : ctype
+                let b64 = data.base64EncodedString()
+                return Result(attachments: [MediaAttachment(kind: .audio, base64: b64, mime: mime, alt: "语音合成")])
+            }
+
+            // JSON 响应：递归找 url / b64，同时保留文本
+            var result = Result()
+            if let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+                result.attachments = MediaDetector.detect(fromJSON: obj)
+                if let choices = obj["choices"] as? [[String: Any]],
+                   let msg = choices.first?["message"] as? [String: Any],
+                   let content = msg["content"] as? String {
+                    result.text = content
+                    result.attachments += MediaDetector.detect(from: content)
+                }
+                if result.attachments.isEmpty, let s = obj["output"] as? String {
+                    result.text = s
+                    result.attachments = MediaDetector.detect(from: s)
+                }
+                if result.attachments.isEmpty, result.text.isEmpty {
+                    result.text = String(data: data, encoding: .utf8)?.prefix(2000) ?? "（已生成，但无法识别产物格式）"
+                }
+            } else {
+                // 非 JSON 二进制兜底
+                let b64 = data.base64EncodedString()
+                if !b64.isEmpty {
+                    let kind: MediaKind = endpoint.kind == .video ? .video : (endpoint.kind == .image ? .image : .audio)
+                    result.attachments = [MediaAttachment(kind: kind, base64: b64, mime: "application/octet-stream")]
+                }
+            }
+            return result
+        } catch {
+            return Result(error: "网络错误：\(error.localizedDescription)")
+        }
+    }
+}

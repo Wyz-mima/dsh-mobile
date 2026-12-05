@@ -13,7 +13,7 @@ struct DSHMobileApp: App {
                     // 预加载 Python 运行时（首次约 10MB，之后走缓存）
                     _ = PythonSandboxService.shared
                 }
-                .onChange(of: scenePhase) { phase in
+                .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         // 回到前台：续跑 + 重连 + 保活
                         vm.resumeIfNeeded()

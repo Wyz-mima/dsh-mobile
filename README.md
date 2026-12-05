@@ -80,21 +80,25 @@ xtool install *.ipa  # 装机（需Apple账号签名）
 | 思考强度可调 | `reasoning_effort` 关/低/中/高 |
 | 上下文长度可调 | 最近 N 条裁剪，Stepper 调节 |
 | 思考过程可见 | 思考轨迹默认展开（DisclosureGroup） |
-| 沙盒功能 | **JavaScriptCore 原生引擎**执行 JS + 注入原生 HTTP 桥实现联网 |
-| 插件功能 | 插件可装可卸，Agent 标准 function calling 自动调用 |
+| 沙盒功能 | **双引擎**：JavaScriptCore（JS）+ **WKWebView + Pyodide（真 CPython）**，均可联网、可 pip install |
+| 插件功能 | 插件可装可卸，JS/Python 双语言，Agent 标准 function calling 自动分派执行 |
+| 流式 + 队列 | 连点多条消息自动排队，逐条流式处理不打架；可视化队列、可清空 |
+| 图片/视频/音频 | **自动识别回复里的媒体**（markdown / 裸链 / base64 / 生成API返回），AsyncImage 显示图（可放大/存相册）、AVPlayer 播视频音频 |
+| 自定义能力/模型 | 设置里加任意 OpenAI 兼容端点：绘图 `/images/generations`、视频 `/videos/generations`、语音 `/audio/speech`，或自建服务；额外请求体可填，前端直接渲染产物 |
+| 能力放宽 | `NSAllowsArbitraryLoads` 放行 http，可接局域网/自建服务，用户想怎么折腾就怎么折腾 |
 | 液态玻璃 | `.ultraThinMaterial` 毛玻璃 + 动态光晕（iOS 26 可换 `.glassEffect()`） |
 | 后台保活 | **后台音频（伪装音视频）+ BGTaskScheduler + 关闭休眠**——原生系统级权限，比 PWA 强 |
 | 断点续跑 | 中断任务持久化，App 重启自动续上 |
 
 ## 沙盒能力说明（iOS 的现实边界）
 
-iOS **不允许 App 执行任意 shell / Python / 动态 native code**（系统安全模型限制，非技术问题）。所以沙盒用苹果官方支持的 **JavaScriptCore**：
+iOS **不允许 App 执行任意 shell 命令 / 动态 native code**（系统安全模型限制）。沙盒用两条苹果规则内真能跑的路：
 
-- ✅ 执行 JS、联网（已注入原生 HTTP 桥 `fetch()`）、跑插件、5 秒超时
-- ❌ 不能直接跑 Python/Bash 命令
-- 想要真 Python：可接 **WKWebView + Pyodide**（把 Python 编译成 WASM 在 WebView 里跑），需要的话我继续加
+- ✅ **JS 引擎**：JavaScriptCore 执行 JS，注入原生 HTTP 桥 `fetch()` 实现联网，跑插件，5 秒超时
+- ✅ **Python 引擎**：WKWebView + Pyodide（真 CPython 编译成 WASM），能联网、能 `pip install`、能跑任意 Python 代码，内置 `python_exec` 插件给 Agent 调用
+- ❌ 唯一做不到的是跑原生 Bash 命令（iOS 系统硬限制，非技术问题）
 
-对比：网页版（PWA）的沙盒只能跑 JS；这个原生版多了系统级后台音频保活和更完整的原生体验。
+打开 App 时 Pyodide 会预热加载（首次约 10MB，之后走缓存）。Agent 会根据插件语言自动分派到对应引擎。
 
 ## 工程结构
 
@@ -108,9 +112,21 @@ DSHMobile/
 ├── Services/
 │   ├── APIService.swift        # 标准协议直连 + SSE
 │   ├── SandboxService.swift    # JavaScriptCore 沙盒 + HTTP 桥
+│   ├── PythonSandboxService.swift # WKWebView + Pyodide 真 Python
+│   ├── MediaDetector.swift     # 媒体链接/JSON 自动识别（图/视/音）
+│   ├── GenerationService.swift # 生成类端点调用（绘图/视频/语音）
 │   ├── PluginService.swift     # 插件管理
 │   └── KeepAliveService.swift  # 静音音频 + 后台任务保活
+├── Resources/
+│   └── python_sandbox.html     # Pyodide 运行时宿主页
 ├── Views/                      # 液态玻璃 UI
+│   ├── ContentView.swift       # 对话 + 模式条 + 队列条 + 能力条
+│   ├── MediaViews.swift        # 图片放大/存相册 + 视频/音频播放
+│   ├── EndpointsView.swift     # 自定义能力/模型管理
+│   ├── SettingsView.swift      # 设置
+│   ├── PluginsView.swift       # 插件管理
+│   ├── SandboxView.swift       # 沙盒控制台（JS/Python）
+│   └── SessionsView.swift      # 会话列表
 ├── Package.swift               # xtool 编译用
 ├── project.yml                 # XcodeGen 配置（云端 CI 用）
 └── .github/workflows/build.yml # 云端编译 IPA 工作流
