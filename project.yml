@@ -1,0 +1,23 @@
+# XcodeGen 配置：云端 CI 用它生成 .xcodeproj 再编译
+name: DSHMobile
+options:
+  bundleIdPrefix: com.dshmobile
+  deploymentTarget: "17.0"
+
+targets:
+  DSHMobile:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: DSHMobile
+        excludes:
+          - Info.plist
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.dshmobile.app
+      PRODUCT_NAME: DSHMobile
+      SWIFT_VERSION: "5.9"
+      TARGETED_DEVICE_FAMILY: "1,2"
+      CODE_SIGNING_ALLOWED: NO
+      CODE_SIGNING_REQUIRED: NO
+      INFOPLIST_FILE: DSHMobile/Info.plist

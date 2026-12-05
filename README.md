@@ -1,0 +1,123 @@
+# DSH Mobile — 完整 iOS 原生应用（SwiftUI）
+
+真·原生 iOS App，不是网页套壳。在 Linux 上写源码，借 GitHub Actions 的云端 macOS 编译出 `.ipa`，装到你 iPhone 上测试。
+
+## 为什么我这边编不出 IPA
+
+编译 iOS App 需要苹果的 Xcode + iOS SDK，只在 macOS 上有。我这里是 Linux 沙箱，**没有 Mac、没有 Xcode、没有 Apple 签名证书**，所以只能给你源码 + 云端编译配置，最终的 IPA 得靠云端 CI 编译、你来签名装机。
+
+**你说得对：Linux 确实能造出 IPA**——走的不是本地编译，是云端 Mac。下面就是完整路径。
+
+## 先创建 GitHub Token（两种方式都要用）
+
+**登录 GitHub 后，浏览器直接打开这个网址**（一步到创建页，不用点菜单）：
+
+```
+https://github.com/settings/tokens/new
+```
+
+照着填：
+
+| 界面英文 | 中文意思 | 填什么 |
+|---|---|---|
+| Note | 备注名称 | `dsh-ios` |
+| Expiration | 有效期 | 选 **90 days** |
+| Select scopes | 权限 | 勾 **repo**（整行）+ **workflow** |
+
+点最底下绿色 **Generate token**，立刻复制 `ghp_` 开头的字符串（只显示一次）。
+
+> 若打开网址跳到登录页，先登录 github.com 再重试。
+
+把 token 给助手，或自己用：`GITHUB_TOKEN=ghp_xxx bash build_with_token.sh`
+
+## 拿 IPA 的两种方式
+
+### 方式一：GitHub Actions 自动编译（推荐，免费，无需 Mac）
+
+1. 在 GitHub 新建一个仓库（比如 `dsh-mobile`）
+2. 把整个 `DSHMobile/` 目录内容推上去：
+   ```bash
+   cd DSHMobile
+   git init && git remote add origin https://github.com/<你的用户名>/dsh-mobile.git
+   git add . && git commit -m "init" && git push -u origin main
+   ```
+3. 推送会自动触发 `.github/workflows/build.yml`，云端 macOS runner 用 Xcode 编译
+4. 编译完成后，进仓库 **Actions** 页 → 本次运行 → **Artifacts** → 下载 `DSHMobile-unsigned-ipa`
+5. 解压得到 `DSHMobile-unsigned.ipa`
+
+> 也可以手动触发：Actions 页 → Build DSH Mobile IPA → Run workflow。
+
+### 方式二：xtool 本地编译（Linux 直接编，进阶）
+
+xtool 是开源的跨平台 Xcode 替代品，能在 Linux/WSL 上把 SwiftPM 项目编成 iOS App：
+
+```bash
+# 安装（需 Swift 工具链）
+curl -sSL https://raw.githubusercontent.com/xtool-org/xtool/main/install.sh | bash
+xtool setup          # 登录 Apple Developer 账号（个人免费账号即可）
+xtool build          # 编译
+xtool devices        # 列出连着的 iPhone
+xtool install *.ipa  # 装机（需Apple账号签名）
+```
+
+> xtool 用 `Package.swift`（已备好）。签名装机需 Apple Developer 账号（免费账号即可，7 天有效）。无账号可用下面的 sideload。
+
+## 装到 iPhone（签名 + 侧载）
+
+拿到 unsigned IPA 后，用以下任一工具签名装真机（无需 99 美元开发者账号）：
+
+- **AltStore** / **Sideloadly**（电脑端，免费 Apple ID 签名，7 天有效，需定期重签）
+- **爱思助手 / 签名工具**（企业签名，装一次管更久）
+- 有开发者账号：直接用 Xcode 或 `xtool install`
+
+## 功能对照（全部原生实现）
+
+| 需求 | iOS 原生实现 |
+|---|---|
+| 完整 iOS 应用 | SwiftUI + UIKit，真 App，非网页 |
+| 正常对话 | `URLSession` 流式 SSE，标准 `/chat/completions` |
+| 直接联网 | 官方 API 允许跨域直连；本地后端模式可选 |
+| 思考强度可调 | `reasoning_effort` 关/低/中/高 |
+| 上下文长度可调 | 最近 N 条裁剪，Stepper 调节 |
+| 思考过程可见 | 思考轨迹默认展开（DisclosureGroup） |
+| 沙盒功能 | **JavaScriptCore 原生引擎**执行 JS + 注入原生 HTTP 桥实现联网 |
+| 插件功能 | 插件可装可卸，Agent 标准 function calling 自动调用 |
+| 液态玻璃 | `.ultraThinMaterial` 毛玻璃 + 动态光晕（iOS 26 可换 `.glassEffect()`） |
+| 后台保活 | **后台音频（伪装音视频）+ BGTaskScheduler + 关闭休眠**——原生系统级权限，比 PWA 强 |
+| 断点续跑 | 中断任务持久化，App 重启自动续上 |
+
+## 沙盒能力说明（iOS 的现实边界）
+
+iOS **不允许 App 执行任意 shell / Python / 动态 native code**（系统安全模型限制，非技术问题）。所以沙盒用苹果官方支持的 **JavaScriptCore**：
+
+- ✅ 执行 JS、联网（已注入原生 HTTP 桥 `fetch()`）、跑插件、5 秒超时
+- ❌ 不能直接跑 Python/Bash 命令
+- 想要真 Python：可接 **WKWebView + Pyodide**（把 Python 编译成 WASM 在 WebView 里跑），需要的话我继续加
+
+对比：网页版（PWA）的沙盒只能跑 JS；这个原生版多了系统级后台音频保活和更完整的原生体验。
+
+## 工程结构
+
+```
+DSHMobile/
+├── DSHMobileApp.swift          # App 入口 + 场景生命周期
+├── Info.plist                  # 后台权限声明（audio/processing/fetch）
+├── Models/
+│   ├── Models.swift            # 消息/会话/插件/设置模型
+│   └── ChatViewModel.swift     # 业务逻辑：对话/Agent循环/断点续跑
+├── Services/
+│   ├── APIService.swift        # 标准协议直连 + SSE
+│   ├── SandboxService.swift    # JavaScriptCore 沙盒 + HTTP 桥
+│   ├── PluginService.swift     # 插件管理
+│   └── KeepAliveService.swift  # 静音音频 + 后台任务保活
+├── Views/                      # 液态玻璃 UI
+├── Package.swift               # xtool 编译用
+├── project.yml                 # XcodeGen 配置（云端 CI 用）
+└── .github/workflows/build.yml # 云端编译 IPA 工作流
+```
+
+## 已知限制 / 需要你验证的
+
+- 我这边无 Mac，**没实机编译验证过**。代码按 Swift 5.9 / iOS 17 写，结构检查通过，但可能有小的编译报错，你编译时报什么贴给我，我马上修。
+- unsigned IPA 需签名才能装，用 AltStore/Sideloadly。
+- 免费 Apple ID 签名的 App 7 天过期，需定期重签。

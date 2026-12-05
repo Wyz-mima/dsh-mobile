@@ -1,0 +1,43 @@
+name: Build DSH Mobile IPA
+
+# 无需 Mac：推代码到 GitHub，云端 macOS runner 自带 Xcode 编译出 IPA
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14          # 自带 Xcode 的云端 Mac
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 XcodeGen
+        run: brew install xcodegen
+
+      - name: 生成 Xcode 工程
+        run: xcodegen generate --spec project.yml
+
+      - name: 编译（不签名，出 unsigned IPA）
+        run: |
+          xcodebuild -project DSHMobile.xcodeproj \
+            -scheme DSHMobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            clean archive -archivePath build/DSHMobile.xcarchive
+
+      - name: 打包 IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/DSHMobile.xcarchive/Products/Applications/DSHMobile.app Payload/
+          zip -qry DSHMobile-unsigned.ipa Payload
+
+      - name: 上传 IPA 制品
+        uses: actions/upload-artifact@v4
+        with:
+          name: DSHMobile-unsigned-ipa
+          path: DSHMobile-unsigned.ipa
+          retention-days: 30

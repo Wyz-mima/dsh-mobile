@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Pyodide：真 CPython 编译成 WebAssembly，在 iOS WKWebView 里跑真 Python -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+</head>
+<body>
+<script>
+let pyodide = null;
+let ready = false;
+
+function post(name, payload) {
+  try { window.webkit.messageHandlers[name].postMessage(payload); } catch (e) {}
+}
+
+// 初始化 Pyodide（首次需联网下载 ~10MB，之后浏览器缓存）
+async function init() {
+  try {
+    post('pyStatus', { status: 'loading', detail: '正在加载 Python 运行时…' });
+    pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/' });
+    ready = true;
+    // 预装常用包
+    await pyodide.loadPackage(['micropip']);
+    post('pyStatus', { status: 'ready', detail: 'Python ' + pyodide.version + ' 就绪' });
+  } catch (e) {
+    post('pyStatus', { status: 'error', detail: String(e) });
+  }
+}
+
+// 安装 pip 包（走 micropip，PyPI）
+async function installPkg(pkg) {
+  if (!ready) return { ok: false, error: 'Python 未就绪' };
+  try {
+    const mp = pyodide.globals.get('micropip');
+    await mp.install(pkg);
+    mp.destroy && mp.destroy();
+    return { ok: true, result: '已安装 ' + pkg };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
+// 执行 Python 代码：input 注入为全局变量 input（dict），捕获 stdout
+async function runPython(code, inputObj, requestId) {
+  if (!ready) {
+    post('pyResult', { id: requestId, ok: false, error: 'Python 未就绪', logs: [] });
+    return;
+  }
+  let logs = [];
+  try {
+    pyodide.globals.set('__dsh_input', inputObj);
+    // 用 Python 自带重定向捕获 print 输出
+    // 用唯一函数名避免多次调用时状态污染；exec 代码，从 ns 里取 result 变量
+    pyodide.globals.set('__dsh_code', code);
+    pyodide.globals.set('__dsh_input', inputObj);
+    const stdout = pyodide.runPython(`
+import sys, io, json
+_buf = io.StringIO()
+_old = sys.stdout
+sys.stdout = _buf
+try:
+    _inp = __dsh_input.to_py() if hasattr(__dsh_input, 'to_py') else __dsh_input
+    _ns = {'input': _inp, '__builtins__': __builtins__}
+    exec(compile(__dsh_code, '<dsh>', 'exec'), _ns)
+    _val = _ns.get('result', None)
+finally:
+    sys.stdout = _old
+json.dumps({'stdout': _buf.getvalue(), 'result': _val}, default=str)
+`);
+    let parsed = {};
+    try { parsed = JSON.parse(stdout || '{}'); } catch (e) { parsed = { stdout: String(stdout || '') }; }
+    const outLogs = String(parsed.stdout || '').split('\n').filter(Boolean);
+    let value = null;
+    try { value = (parsed.result !== undefined && parsed.result !== null) ? JSON.parse(parsed.result) : null; }
+    catch (e) { value = parsed.result; }
+    post('pyResult', { id: requestId, ok: true, logs: outLogs, result: value });
+  } catch (e) {
+    post('pyResult', { id: requestId, ok: false, logs: [], error: String(e) });
+  }
+}
+
+init();
+</script>
+</body>
+</html>

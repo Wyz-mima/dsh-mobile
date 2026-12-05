@@ -1,0 +1,33 @@
+// swift-tools-version: 5.9
+import PackageDescription
+
+let package = Package(
+    name: "DSHMobile",
+    platforms: [.iOS(.v17)],
+    products: [
+        .executable(name: "DSHMobile", targets: ["DSHMobile"])
+    ],
+    targets: [
+        .executableTarget(
+            name: "DSHMobile",
+            path: "DSHMobile",
+            exclude: ["Info.plist"],
+            resources: [.process("Resources/python_sandbox.html")],
+            sources: [
+                "DSHMobileApp.swift",
+                "Models/Models.swift",
+                "Models/ChatViewModel.swift",
+                "Services/APIService.swift",
+                "Services/SandboxService.swift",
+                "Services/PluginService.swift",
+                "Services/KeepAliveService.swift",
+                "Services/PythonSandboxService.swift",
+                "Views/ContentView.swift",
+                "Views/SettingsView.swift",
+                "Views/PluginsView.swift",
+                "Views/SandboxView.swift",
+                "Views/SessionsView.swift"
+            ]
+        )
+    ]
+)
