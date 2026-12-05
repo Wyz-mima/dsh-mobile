@@ -6,6 +6,11 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+# 同一分支只保留最新一次运行，避免连续 push 互相取消导致全部 cancelled
+concurrency:
+  group: dsh-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-14          # 自带 Xcode 的云端 Mac
