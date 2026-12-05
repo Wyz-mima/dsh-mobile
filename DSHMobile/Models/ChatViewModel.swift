@@ -57,12 +57,48 @@ final class ChatViewModel: ObservableObject {
     func clearQueue() { queue.removeAll(); saveQueue(); statusText = "已清空队列" }
 
     // 入口：入队（流式逐条），或直接执行
+    // 支持 slash 指令：/绘图 描述 → 第一个启用的 image 端点；/视频、/语音 同理；/模型名 或 @模型名 → 指定端点
     func enqueue(_ text: String, endpointID: UUID? = nil) {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        queue.append(QueueItem(text: text, endpointID: endpointID))
+        var finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        var finalEndpoint = endpointID
+        if finalEndpoint == nil, let parsed = parseCommand(finalText) {
+            finalText = parsed.text
+            finalEndpoint = parsed.endpointID
+        }
+        guard !finalText.isEmpty else { return }
+        queue.append(QueueItem(text: finalText, endpointID: finalEndpoint))
         saveQueue()
         statusText = "已入队 \(queue.count) 条"
         if settings.streamQueue { Task { await drainQueue() } }
+    }
+
+    // 解析 /绘图 /视频 /语音 /图片 /聊天 /@模型名 指令，返回剥离指令后的正文和目标端点
+    private func parseCommand(_ raw: String) -> (text: String, endpointID: UUID?)? {
+        guard raw.hasPrefix("/") || raw.hasPrefix("@") else { return nil }
+        let body = String(raw.dropFirst())
+        let parts = body.split(separator: " ", maxSplits: 1)
+        let cmd = String(parts.first ?? "").lowercased()
+        let prompt = parts.count > 1 ? String(parts[1]).trimmingCharacters(in: .whitespaces) : ""
+
+        let kindMap: [String: CapabilityKind] = [
+            "绘图": .image, "画图": .image, "图片": .image, "生图": .image, "image": .image, "画": .image,
+            "视频": .video, "video": .video, "片": .video,
+            "语音": .audio, "配音": .audio, "音频": .audio, "tts": .audio, "audio": .audio,
+            "对话": .chat, "聊天": .chat, "chat": .chat
+        ]
+        if let k = kindMap[cmd] {
+            if let ep = settings.endpoints.first(where: { $0.enabled && $0.kind == k }) {
+                return (prompt, ep.id)
+            }
+            statusText = "没有启用的\(k.label)能力，去设置里加一个"
+            return nil
+        }
+        // /模型名 或 @模型名：按名字模糊匹配
+        if let ep = settings.endpoints.first(where: { $0.enabled && cmd.contains($0.name.lowercased()) }) ??
+                    settings.endpoints.first(where: { $0.enabled && $0.name.lowercased().contains(cmd) }) {
+            return (prompt, ep.id)
+        }
+        return nil
     }
 
     // 单独发送（立即执行，跳过队列）——保留兼容

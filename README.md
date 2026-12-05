@@ -84,7 +84,7 @@ xtool install *.ipa  # 装机（需Apple账号签名）
 | 插件功能 | 插件可装可卸，JS/Python 双语言，Agent 标准 function calling 自动分派执行 |
 | 流式 + 队列 | 连点多条消息自动排队，逐条流式处理不打架；可视化队列、可清空 |
 | 图片/视频/音频 | **自动识别回复里的媒体**（markdown / 裸链 / base64 / 生成API返回），AsyncImage 显示图（可放大/存相册）、AVPlayer 播视频音频 |
-| 自定义能力/模型 | 设置里加任意 OpenAI 兼容端点：绘图 `/images/generations`、视频 `/videos/generations`、语音 `/audio/speech`，或自建服务；额外请求体可填，前端直接渲染产物 |
+| 自定义能力/模型 | 设置里加任意 OpenAI 兼容端点：绘图 `/images/generations`、视频 `/videos/generations`、语音 `/audio/speech`，或自建服务；额外请求体可填，前端直接渲染产物。聊天框支持指令：`/绘图 一只猫`、`/视频 海浪`、`/语音 你好`、`@能力名 内容` |
 | 能力放宽 | `NSAllowsArbitraryLoads` 放行 http，可接局域网/自建服务，用户想怎么折腾就怎么折腾 |
 | 液态玻璃 | `.ultraThinMaterial` 毛玻璃 + 动态光晕（iOS 26 可换 `.glassEffect()`） |
 | 后台保活 | **后台音频（伪装音视频）+ BGTaskScheduler + 关闭休眠**——原生系统级权限，比 PWA 强 |
