@@ -75,6 +75,17 @@ struct GenerationService {
                     result.text = s
                     result.attachments = MediaDetector.detect(from: s)
                 }
+                // 强制兜底：生成端点的产物类型已知，从 JSON 递归找第一个 http/data URL，
+                // 即使无扩展名无关键词也按端点类型渲染，避免"显示了但看不了"。
+                if result.attachments.isEmpty {
+                    let forcedKind: MediaKind = endpoint.kind == .video ? .video
+                        : (endpoint.kind == .audio ? .audio : (endpoint.kind == .image ? .image : .file))
+                    if let anyURL = firstURL(in: obj), !anyURL.isEmpty {
+                        result.attachments = [MediaAttachment(kind: forcedKind, url: anyURL, alt: "\(endpoint.name)产物")]
+                    } else if let b64 = firstBase64(in: obj), b64.count > 64 {
+                        result.attachments = [MediaAttachment(kind: forcedKind, base64: b64, mime: mimeFor(forcedKind), alt: "\(endpoint.name)产物")]
+                    }
+                }
                 if result.attachments.isEmpty, result.text.isEmpty {
                     result.text = String(data: data, encoding: .utf8)?.prefix(2000) ?? "（已生成，但无法识别产物格式）"
                 }
@@ -89,6 +100,46 @@ struct GenerationService {
             return result
         } catch {
             return Result(error: "网络错误：\(error.localizedDescription)")
+        }
+    }
+
+    // 递归找第一个 http(s)/data URL 字符串
+    private static func firstURL(in value: Any, depth: Int = 0) -> String? {
+        guard depth < 12 else { return nil }
+        if let s = value as? String {
+            if s.hasPrefix("http://") || s.hasPrefix("https://") || s.hasPrefix("data:") { return s }
+            return nil
+        }
+        if let dict = value as? [String: Any] {
+            for k in ["url", "image_url", "video_url", "audio_url", "output", "href", "download_url", "file_url", "link"] {
+                if let s = dict[k] as? String, s.hasPrefix("http") || s.hasPrefix("data:") { return s }
+            }
+            for (_, v) in dict { if let u = firstURL(in: v, depth: depth + 1) { return u } }
+        } else if let arr = value as? [Any] {
+            for v in arr { if let u = firstURL(in: v, depth: depth + 1) { return u } }
+        }
+        return nil
+    }
+
+    private static func firstBase64(in value: Any, depth: Int = 0) -> String? {
+        guard depth < 12 else { return nil }
+        if let dict = value as? [String: Any] {
+            for k in ["b64_json", "base64", "image_b64", "data", "video_b64"] {
+                if let s = dict[k] as? String, s.count > 64, !s.hasPrefix("http") { return s }
+            }
+            for (_, v) in dict { if let b = firstBase64(in: v, depth: depth + 1) { return b } }
+        } else if let arr = value as? [Any] {
+            for v in arr { if let b = firstBase64(in: v, depth: depth + 1) { return b } }
+        }
+        return nil
+    }
+
+    private static func mimeFor(_ kind: MediaKind) -> String {
+        switch kind {
+        case .image: return "image/png"
+        case .video: return "video/mp4"
+        case .audio: return "audio/mpeg"
+        case .file: return "application/octet-stream"
         }
     }
 }
