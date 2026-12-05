@@ -14,7 +14,8 @@ struct EndpointsView: View {
                         Text("还没有能力。点右上角 + 添加绘图/视频/语音等任意兼容接口。")
                             .font(.caption).foregroundStyle(.secondary)
                     }
-                    ForEach($vm.settings.endpoints) { $ep in
+                    ForEach(vm.settings.endpoints.indices, id: \.self) { i in
+                        let ep = vm.settings.endpoints[i]
                         HStack(spacing: 10) {
                             Image(systemName: ep.kind.icon).foregroundStyle(.blue).frame(width: 24)
                             VStack(alignment: .leading, spacing: 2) {
@@ -23,7 +24,10 @@ struct EndpointsView: View {
                                     .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer()
-                            Toggle("", isOn: $ep.enabled).labelsHidden().frame(width: 46)
+                            Toggle("", isOn: Binding(
+                                get: { vm.settings.endpoints[i].enabled },
+                                set: { vm.settings.endpoints[i].enabled = $0; vm.saveCfg() }
+                            )).labelsHidden().frame(width: 46)
                         }
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive) {
