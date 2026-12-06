@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject var vm: ChatViewModel
     @Environment(\.dismiss) var dismiss
     @State private var showEndpoints = false
+    @State private var showMemory = false
     var body: some View {
         NavigationStack {
             Form {
@@ -42,6 +43,19 @@ struct SettingsView: View {
                     Toggle("队列逐条发送（流式不打架）", isOn: $vm.settings.streamQueue)
                     Toggle("自动识别回复里的图片/视频/音频", isOn: $vm.settings.autoDetectMedia)
                 }
+                Section {
+                    Button {
+                        showMemory = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "brain").foregroundStyle(.purple)
+                            Text("长期记忆")
+                            Spacer()
+                            Text("\(vm.memory.items.count) 条").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 Section("其他") {
                     Picker("运行模式", selection: $vm.settings.mode) {
                         ForEach(RunMode.allCases) { Text($0.rawValue).tag($0) }
@@ -58,6 +72,42 @@ struct SettingsView: View {
                 ToolbarItem(placement: .topBarTrailing) { Button("完成") { vm.saveCfg(); dismiss() } }
             }
             .sheet(isPresented: $showEndpoints) { EndpointsView().environmentObject(vm) }
+            .sheet(isPresented: $showMemory) { MemoryView().environmentObject(vm) }
+        }
+    }
+}
+
+// 长期记忆管理：让 App 记住的事实，每条对话都会带上
+struct MemoryView: View {
+    @EnvironmentObject var vm: ChatViewModel
+    @Environment(\.dismiss) var dismiss
+    @State private var draft = ""
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("已记住（左滑删除）") {
+                    if vm.memory.items.isEmpty {
+                        Text("还没有记忆。添加后，每次对话都会自动带上。").font(.caption).foregroundStyle(.secondary)
+                    }
+                    ForEach(vm.memory.items, id: \.self) { item in
+                        Text(item).font(.body)
+                    }.onDelete { idx in vm.memory.remove(at: idx) }
+                }
+                Section("添加记忆") {
+                    TextField("例：我偏好简洁回答，用中文", text: $draft, axis: .vertical)
+                    Button("添加") {
+                        let t = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !t.isEmpty else { return }
+                        vm.memory.add(t); draft = ""
+                    }.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                Section {
+                    Button("清空全部记忆", role: .destructive) { vm.memory.clear() }
+                }
+            }
+            .navigationTitle("长期记忆").toolbar {
+                ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } }
+            }
         }
     }
 }

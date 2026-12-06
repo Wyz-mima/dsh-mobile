@@ -11,6 +11,9 @@ final class ChatViewModel: ObservableObject {
     @Published var queue: [QueueItem] = []          // 待发送队列（可视化）
     @Published var generatingKind: String = ""      // 当前生成类型提示
 
+    // 生成打断：点停止后置 true，流式解析与 agent 循环都会检查并提前退出
+    @Published var cancelRequested = false
+    let memory = MemoryService.shared
     let pluginStore = PluginStore()
     private let sandbox = SandboxService.default
     private let sessKey = "dsh_sessions"
@@ -55,6 +58,14 @@ final class ChatViewModel: ObservableObject {
         saveSessions()
     }
     func clearQueue() { queue.removeAll(); saveQueue(); statusText = "已清空队列" }
+
+    // 回答到一半点停止：置标志，正在跑的流/agent 循环会在下一个 chunk 退出
+    func stopGeneration() {
+        guard isBusy else { return }
+        cancelRequested = true
+        statusText = "已停止生成"
+        finalizeAssistant()
+    }
 
     // 入口：入队（流式逐条），或直接执行
     // 支持 slash 指令：/绘图 描述 → 第一个启用的 image 端点；/视频、/语音 同理；/模型名 或 @模型名 → 指定端点
@@ -122,7 +133,7 @@ final class ChatViewModel: ObservableObject {
     // 核心执行：判断是生成端点还是普通对话
     private func perform(_ text: String, resume: Bool, endpointID: UUID?) async {
         guard !text.isEmpty, !isBusy else { return }
-        isBusy = true; defer { isBusy = false }
+        isBusy = true; cancelRequested = false; defer { isBusy = false; cancelRequested = false }
 
         // 生成类端点（图片/视频/音频）
         if let eid = endpointID,
@@ -148,10 +159,9 @@ final class ChatViewModel: ObservableObject {
         let model = useCustom ? activeChatEndpoint!.model : settings.model
         let effort = (settings.useLocalBackend || useCustom) ? nil : settings.reasoningEffort
 
-        var msgs: [[String: Any]] = [
-            ["role": "system", "content": (settings.mode.systemHint + "\n" + settings.systemPrompt).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                ? "你是 DeepSeek Harness 手机助手。" : (settings.mode.systemHint + "\n" + settings.systemPrompt)]
-        ]
+        let baseSystem = (settings.mode.systemHint + "\n" + settings.systemPrompt).trimmingCharacters(in: .whitespacesAndNewlines)
+        let systemText = (baseSystem.isEmpty ? "你是 DeepSeek Harness 手机助手。" : baseSystem) + memory.promptBlock()
+        var msgs: [[String: Any]] = [["role": "system", "content": systemText]]
         let N = settings.maxContext
         let history = current.messages.filter { $0.role == "user" || ($0.role == "assistant" && !$0.content.isEmpty) }
         let clipped = history.count > N ? Array(history.suffix(N)) : history
@@ -160,13 +170,14 @@ final class ChatViewModel: ObservableObject {
         let tools = settings.agentEnabled && !useCustom ? pluginStore.toolDefinitions() : []
         if settings.agentEnabled && !tools.isEmpty {
             for _ in 0..<max(1, settings.maxToolTurns) {
+                if cancelRequested { break }
                 let resp = await APIService.once(baseURL: base, apiKey: key, model: model,
                                                  messages: msgs, tools: tools, localBackend: settings.useLocalBackend,
                                                  reasoningEffort: effort)
                 guard let obj = resp,
                       let choices = obj["choices"] as? [[String: Any]],
                       let msg = choices.first?["message"] as? [String: Any] else { break }
-                let reasoning = msg["reasoning_content"] as? String ?? ""
+                let reasoning = (msg["reasoning_content"] as? String ?? "") + (msg["reasoning"] as? String ?? "")
                 let content = msg["content"] as? String ?? ""
                 updateAssistant { a in a.reasoning = reasoning; a.content = content }
                 let tcs = msg["tool_calls"] as? [[String: Any]] ?? []
@@ -200,11 +211,22 @@ final class ChatViewModel: ObservableObject {
         } else {
             await APIService.stream(baseURL: base, apiKey: key, model: model,
                                     messages: msgs, reasoningEffort: effort, tools: nil,
-                                    localBackend: settings.useLocalBackend) { [weak self] ev in
+                                    localBackend: settings.useLocalBackend,
+                                    isCancelled: { [weak self] in self?.cancelRequested ?? false }) { [weak self] ev in
                 Task { @MainActor [weak self] in
                     guard let self else { return }
+                    if let e = ev.error {
+                        if e == "__cancelled__" {
+                            self.updateAssistant { a in
+                                if a.content.isEmpty && a.reasoning.isEmpty { a.content = "（已停止）" }
+                                else if !a.content.isEmpty { a.content += "\n\n（已停止）" }
+                            }
+                            return
+                        }
+                        self.updateAssistant { a in a.content += "\n⚠️ \(e)" }
+                        return
+                    }
                     self.updateAssistant { a in
-                        if let e = ev.error { a.content += "\n⚠️ \(e)" }
                         a.reasoning += ev.reasoning
                         a.content += ev.content
                     }

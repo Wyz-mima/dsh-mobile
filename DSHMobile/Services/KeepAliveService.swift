@@ -13,18 +13,57 @@ final class KeepAliveService: ObservableObject {
 
     private init() {}
 
+    private var heartbeat: Timer?
+    private var bgTask: UIBackgroundTaskIdentifier = .invalid
+
     func start() {
-        guard !isActive else { return }
         UIApplication.shared.isIdleTimerDisabled = true   // 屏幕不锁
-        startSilenceAudio()
-        registerBackgroundTasks()
-        isActive = true
+        if !isActive {
+            startSilenceAudio()
+            registerBackgroundTasks()
+            isActive = true
+        }
+        // 即使已激活也重新申请后台时间，保证切后台不被立刻冻结
+        beginBackgroundTime()
+        // 心跳：每隔一段时间续申请后台执行时间并写存活标记
+        if heartbeat == nil {
+            heartbeat = Timer.scheduledTimer(withTimeInterval: 25, repeats: true) { [weak self] _ in
+                Task { @MainActor in
+                    self?.beginBackgroundTime()
+                    UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "dsh_beat")
+                }
+            }
+        }
     }
 
     func stop() {
         audioPlayer?.stop(); audioPlayer = nil
+        heartbeat?.invalidate(); heartbeat = nil
+        endBackgroundTime()
         UIApplication.shared.isIdleTimerDisabled = false
         isActive = false
+    }
+
+    // 切到后台时申请最长执行时间，系统给的时间用完后心跳再续
+    private func beginBackgroundTime() {
+        guard bgTask == .invalid else { return }
+        bgTask = UIApplication.shared.beginBackgroundTask(withName: "dsh-keepalive") { [weak self] in
+            self?.endBackgroundTime()
+            self?.beginBackgroundTime()   // 到期立刻续上
+        }
+    }
+    private func endBackgroundTime() {
+        if bgTask != .invalid {
+            UIApplication.shared.endBackgroundTask(bgTask)
+            bgTask = .invalid
+        }
+    }
+
+    // 回前台时重新激活音频会话（可能被系统暂停）
+    func refresh() {
+        guard isActive else { return }
+        if audioPlayer?.isPlaying != true { startSilenceAudio() }
+        beginBackgroundTime()
     }
 
     // 生成一段静音 WAV，循环播放 → iOS 认为 App 在播放音频，后台不冻结

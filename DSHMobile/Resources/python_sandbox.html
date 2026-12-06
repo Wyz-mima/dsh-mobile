@@ -50,9 +50,7 @@ async function runPython(code, inputObj, requestId) {
   }
   let logs = [];
   try {
-    pyodide.globals.set('__dsh_input', inputObj);
-    // 用 Python 自带重定向捕获 print 输出
-    // 用唯一函数名避免多次调用时状态污染；exec 代码，从 ns 里取 result 变量
+    // 用 Python 自带重定向捕获 print 输出；exec 代码，从 ns 里取 result 变量
     pyodide.globals.set('__dsh_code', code);
     pyodide.globals.set('__dsh_input', inputObj);
     const stdout = pyodide.runPython(`

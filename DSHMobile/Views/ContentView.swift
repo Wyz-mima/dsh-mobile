@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var showSessions = false
     @State private var showEndpoints = false
     @State private var input = ""
+    @FocusState private var inputFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -87,18 +88,27 @@ struct ContentView: View {
                     }
                     .scrollContentBackground(.hidden)
 
-                    // 输入区
+                    // 输入区：固定在底部；TextEditor 不自动聚焦（进页面不弹键盘）
                     HStack(alignment: .bottom, spacing: 10) {
                         TextEditor(text: $input).frame(minHeight: 40, maxHeight: 100)
+                            .focused($inputFocused)
                             .padding(8).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
                             .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.15)))
-                        Button {
-                            let t = input; input = ""
-                            vm.enqueue(t)
-                        } label: {
-                            Image(systemName: "arrow.up.circle.fill").font(.system(size: 30))
-                                .foregroundStyle(.blue)
-                        }.disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        // 生成中显示停止按钮，点一下立刻打断回答
+                        if vm.isBusy {
+                            Button { vm.stopGeneration(); inputFocused = false } label: {
+                                Image(systemName: "stop.circle.fill").font(.system(size: 30))
+                                    .foregroundStyle(.red)
+                            }
+                        } else {
+                            Button {
+                                let t = input; input = ""; inputFocused = false
+                                vm.enqueue(t)
+                            } label: {
+                                Image(systemName: "arrow.up.circle.fill").font(.system(size: 30))
+                                    .foregroundStyle(.blue)
+                            }.disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        }
                     }
                     .padding(12).background(.ultraThinMaterial)
                 }
@@ -140,7 +150,7 @@ struct ContentView: View {
 // 消息气泡：思考过程默认展开 + 多模态渲染
 struct MessageBubble: View {
     let message: ChatMessage
-    @State private var showReasoning = true
+    @State private var showReasoning = false
     var body: some View {
         HStack {
             if message.role == "user" { Spacer(minLength: 40) }

@@ -14,6 +14,7 @@ final class PythonSandboxService: NSObject, ObservableObject {
 
     private var webView: WKWebView!
     private var pending: [String: CheckedContinuation<RunResult, Never>] = [:]
+    private var readyWaiters: [CheckedContinuation<Void, Never>] = []
     private var counter = 0
 
     struct RunResult {
@@ -43,13 +44,22 @@ final class PythonSandboxService: NSObject, ObservableObject {
             html = disk
         }
         webView.loadHTMLString(html, baseURL: URL(string: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/")!)
+
+        // 超时兜底：90s 还没就绪（CDN 慢/断了）就唤醒等待者，返回明确错误而不是永久卡住
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 90_000_000_000)
+            guard let self, !self.isReady else { return }
+            let waiters = self.readyWaiters; self.readyWaiters.removeAll()
+            for c in waiters { c.resume() }
+        }
     }
 
     func run(code: String, input: Any?, timeout: TimeInterval = 30) async -> RunResult {
-        // 等待就绪（最多 60s，首次下载 Pyodide）
-        let deadline = Date().addingTimeInterval(60)
-        while !isReady && Date() < deadline {
-            try? await Task.sleep(nanoseconds: 300_000_000)
+        // 事件驱动等待就绪：ready 时立刻唤醒，不再 300ms 轮询空转
+        if !isReady {
+            await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                readyWaiters.append(cont)
+            }
         }
         guard isReady else {
             return RunResult(ok: false, logs: [], error: "Python 运行时未就绪：\(statusText)")
@@ -98,7 +108,16 @@ extension PythonSandboxService: WKScriptMessageHandler {
                 let status = d["status"] as? String ?? ""
                 let detail = d["detail"] as? String ?? ""
                 statusText = detail
+                let wasReady = isReady
                 isReady = (status == "ready")
+                if isReady && !wasReady {
+                    let waiters = readyWaiters; readyWaiters.removeAll()
+                    for c in waiters { c.resume() }
+                }
+                if status == "error" {
+                    let waiters = readyWaiters; readyWaiters.removeAll()
+                    for c in waiters { c.resume() }
+                }
                 if !detail.isEmpty { logs.append(detail) }
             } else if message.name == "pyResult" {
                 let id = d["id"] as? String ?? ""

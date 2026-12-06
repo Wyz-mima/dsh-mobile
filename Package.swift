@@ -22,6 +22,8 @@ let package = Package(
                 "Services/PluginService.swift",
                 "Services/KeepAliveService.swift",
                 "Services/PythonSandboxService.swift",
+                "Services/MemoryService.swift",
+                "Services/ZipService.swift",
                 "Services/MediaDetector.swift",
                 "Services/GenerationService.swift",
                 "Views/ContentView.swift",

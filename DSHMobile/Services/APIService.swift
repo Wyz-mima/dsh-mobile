@@ -19,6 +19,7 @@ struct APIService {
         reasoningEffort: String?,
         tools: [[String: Any]]?,
         localBackend: Bool,
+        isCancelled: @escaping () -> Bool = { false },
         onEvent: @escaping (StreamEvent) -> Void
     ) async {
         let endpoint = localBackend
@@ -58,6 +59,7 @@ struct APIService {
                 onEvent(StreamEvent(error: "HTTP \(http.statusCode)")); return
             }
             for try await line in bytes.lines {
+                if isCancelled() { onEvent(StreamEvent(error: "__cancelled__")); return }
                 guard line.hasPrefix("data:") else { continue }
                 let data = String(line.dropFirst(5)).trimmingCharacters(in: .whitespaces)
                 if data == "[DONE]" { break }
