@@ -25,7 +25,9 @@ final class SpeechService: NSObject, ObservableObject {
 
     // 请求语音识别权限
     func requestAuth() async {
-        let status = await SFSpeechRecognizer.requestAuthorization()
+        let status = await withCheckedContinuation { cont in
+            SFSpeechRecognizer.requestAuthorization { cont.resume(returning: $0) }
+        }
         authorizationStatus = status
         if status != .authorized {
             speechError = "语音识别未授权，去设置里打开"
