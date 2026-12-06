@@ -138,10 +138,12 @@ DSHMobile/
 
 - 已自动建仓库并推送全部源码：`Wyz-mima/dsh-mobile`（main 分支）
 - **ubuntu-latest 诊断工作流：success**（账户 Actions 本身正常）
-- **macos-14 / macos-13 编译工作流：job 启动 1 秒即 cancelled、无 step、无 runner 分配**
-  - 结论：账户侧的 macOS runner 无法分配（新账户常见：macOS 分钟额度/账户验证问题），**不是代码问题**
-  - 已尝试：加并发控制、换 macos-13、串行单次推送，均无法绕过
-- 若你在自己环境编译遇到同样 cancelled：进仓库 **Settings → Actions → General → Actions permissions** 确认允许；或到 GitHub 账户 **Billing & plans** 确认 runner 额度；最稳是用自己的 Mac / 开发者账号本地编
+- **macos-14 / macos-13：job 启动即 cancelled / 永久 queued，无 runner 分配**
+  - 根因：`macos-13`、`macos-14` 标签**已退役**（见 GitHub 官方 runner 文档），用它们永远分不到 runner
+  - 修复：改用当前有效标签 **`macos-15`**（macOS 14/15/26 用 `macos-15`/`macos-latest`/`macos-26`，Intel 用 `macos-15-intel`）
+  - 改完后 runner 成功分配，编译真实跑起来，暴露并修复了 8 个 Swift 编译错误（Button 闭包、参数顺序、let 自引用、Substring 转换、RunMode Codable、JSValue forKey、evaluateJavaScript 回调签名等）
+- **看不到 Actions 日志**（本环境代理拦截日志下载端点）：workflow 已将编译日志写入 `ci-logs` 分支的 `build-error.txt`，用 git 直接拉取即可读错误
+- 若你自己编译遇到 cancelled：先确认 `runs-on` 用的是当前有效标签，再查仓库 Actions 权限
 
 手动本地编译（有 Mac 时最稳）：
 
