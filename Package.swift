@@ -24,6 +24,8 @@ let package = Package(
                 "Services/PythonSandboxService.swift",
                 "Services/MemoryService.swift",
                 "Services/ZipService.swift",
+                "Services/FileAttachmentService.swift",
+                "Services/LocalModelService.swift",
                 "Services/MediaDetector.swift",
                 "Services/GenerationService.swift",
                 "Views/ContentView.swift",
@@ -32,7 +34,8 @@ let package = Package(
                 "Views/SandboxView.swift",
                 "Views/SessionsView.swift",
                 "Views/MediaViews.swift",
-                "Views/EndpointsView.swift"
+                "Views/EndpointsView.swift",
+                "Views/LocalModelsView.swift"
             ]
         )
     ]

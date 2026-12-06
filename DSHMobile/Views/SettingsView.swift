@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
     @State private var showEndpoints = false
     @State private var showMemory = false
+    @State private var showLocalModels = false
     var body: some View {
         NavigationStack {
             Form {
@@ -55,6 +56,17 @@ struct SettingsView: View {
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
                         }
                     }
+                    Button {
+                        showLocalModels = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "cpu").foregroundStyle(.green)
+                            Text("本地大模型（导入模型文件）")
+                            Spacer()
+                            Text(vm.settings.useLocalModel ? "已启用" : "\(vm.settings.localModels.count) 个").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
                 }
                 Section("其他") {
                     Picker("运行模式", selection: $vm.settings.mode) {
@@ -73,6 +85,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showEndpoints) { EndpointsView().environmentObject(vm) }
             .sheet(isPresented: $showMemory) { MemoryView().environmentObject(vm) }
+            .sheet(isPresented: $showLocalModels) { LocalModelsView().environmentObject(vm) }
         }
     }
 }

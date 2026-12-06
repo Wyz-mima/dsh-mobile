@@ -246,11 +246,15 @@ struct AppSettings: Codable {
     var activeEndpointID: UUID? = nil          // 当前选中的对话端点
     var autoDetectMedia: Bool = true           // 自动识别文本中的媒体链接
     var streamQueue: Bool = true               // 队列逐条发送
+    var useLocalModel: Bool = false            // 用导入的本地大模型（走本地推理服务）
+    var localModels: [LocalModel] = []         // 导入的本地模型
+    var activeLocalModelID: UUID? = nil        // 当前选中的本地模型
 
     enum CodingKeys: String, CodingKey {
         case baseURL, apiKey, model, reasoningEffort, maxContext, maxToolTurns
         case systemPrompt, mode, agentEnabled, keepAlive, useLocalBackend
         case localBackendURL, endpoints, activeEndpointID, autoDetectMedia, streamQueue
+        case useLocalModel, localModels, activeLocalModelID
     }
     init() {}
     init(from decoder: Decoder) throws {
@@ -271,6 +275,45 @@ struct AppSettings: Codable {
         activeEndpointID = (try? c.decode(UUID.self, forKey: .activeEndpointID))
         autoDetectMedia = (try? c.decode(Bool.self, forKey: .autoDetectMedia)) ?? true
         streamQueue = (try? c.decode(Bool.self, forKey: .streamQueue)) ?? true
+        useLocalModel = (try? c.decode(Bool.self, forKey: .useLocalModel)) ?? false
+        localModels = (try? c.decode([LocalModel].self, forKey: .localModels)) ?? []
+        activeLocalModelID = (try? c.decode(UUID.self, forKey: .activeLocalModelID))
+    }
+}
+
+// MARK: - 本地大模型
+// 只负责"导入模型文件 + 指向一个推理服务"，能否运行取决于用户自己的运行时（llama.cpp/Ollama/Core ML 服务等）
+struct LocalModel: Identifiable, Codable, Hashable {
+    let id: UUID
+    var name: String            // 显示名
+    var fileName: String        // 沙盒内文件名
+    var sizeBytes: Int64
+    var format: String          // gguf / mlmodelc / safetensors / other
+    var endpoint: String        // 推理服务 base URL，如 http://127.0.0.1:8080/v1 或局域网地址
+    var modelID: String         // 传给 /chat/completions 的 model 字段
+    var apiKey: String          // 可选，多数本地服务不用
+    var addedAt: Date
+
+    init(id: UUID = UUID(), name: String, fileName: String, sizeBytes: Int64 = 0,
+         format: String = "other", endpoint: String = "http://127.0.0.1:8080/v1",
+         modelID: String = "local-model", apiKey: String = "", addedAt: Date = Date()) {
+        self.id = id; self.name = name; self.fileName = fileName; self.sizeBytes = sizeBytes
+        self.format = format; self.endpoint = endpoint; self.modelID = modelID
+        self.apiKey = apiKey; self.addedAt = addedAt
+    }
+    var sizeText: String {
+        if sizeBytes >= 1_073_741_824 { return String(format: "%.1f GB", Double(sizeBytes)/1_073_741_824) }
+        if sizeBytes >= 1_048_576 { return String(format: "%.1f MB", Double(sizeBytes)/1_048_576) }
+        return "\(sizeBytes / 1024) KB"
+    }
+    // 推断格式
+    static func format(of fileName: String) -> String {
+        let e = (fileName as NSString).pathExtension.lowercased()
+        if e == "gguf" { return "gguf" }
+        if e == "mlmodelc" || e == "mlmodel" { return "mlmodelc" }
+        if e == "safetensors" || e == "bin" { return "safetensors" }
+        if e == "onnx" { return "onnx" }
+        return e.isEmpty ? "other" : e
     }
 }
 
@@ -287,7 +330,17 @@ struct QueueItem: Identifiable, Codable {
     var text: String
     var endpointID: UUID?
     var at: Date
-    init(id: UUID = UUID(), text: String, endpointID: UUID? = nil, at: Date = Date()) {
-        self.id = id; self.text = text; self.endpointID = endpointID; self.at = at
+    var attachments: [MediaAttachment]
+    init(id: UUID = UUID(), text: String, endpointID: UUID? = nil, at: Date = Date(), attachments: [MediaAttachment] = []) {
+        self.id = id; self.text = text; self.endpointID = endpointID; self.at = at; self.attachments = attachments
+    }
+    enum CodingKeys: String, CodingKey { case id, text, endpointID, at, attachments }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = (try? c.decode(UUID.self, forKey: .id)) ?? UUID()
+        text = (try? c.decode(String.self, forKey: .text)) ?? ""
+        endpointID = try? c.decode(UUID.self, forKey: .endpointID)
+        at = (try? c.decode(Date.self, forKey: .at)) ?? Date()
+        attachments = (try? c.decode([MediaAttachment].self, forKey: .attachments)) ?? []
     }
 }

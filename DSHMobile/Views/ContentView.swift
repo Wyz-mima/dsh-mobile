@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @EnvironmentObject var vm: ChatViewModel
@@ -9,6 +10,9 @@ struct ContentView: View {
     @State private var showEndpoints = false
     @State private var input = ""
     @FocusState private var inputFocused: Bool
+    @State private var showFileImporter = false
+    @State private var pendingAttachments: [MediaAttachment] = []
+    @State private var attachError = ""
 
     var body: some View {
         NavigationStack {
@@ -88,8 +92,37 @@ struct ContentView: View {
                     }
                     .scrollContentBackground(.hidden)
 
+                    // 待发送附件预览条（可单个移除）
+                    if !pendingAttachments.isEmpty || !attachError.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            if !attachError.isEmpty {
+                                Text(attachError).font(.caption2).foregroundStyle(.red)
+                            }
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                HStack(spacing: 8) {
+                                    ForEach(pendingAttachments) { a in
+                                        HStack(spacing: 4) {
+                                            Image(systemName: a.kind.icon).foregroundStyle(.blue)
+                                            Text(a.name.isEmpty ? a.kind.label : a.name).font(.caption2).lineLimit(1)
+                                            Button { pendingAttachments.removeAll { $0.id == a.id } } label: {
+                                                Image(systemName: "xmark.circle.fill").font(.caption)
+                                            }.buttonStyle(.plain)
+                                        }
+                                        .padding(.horizontal, 8).padding(.vertical, 5)
+                                        .background(.ultraThinMaterial, in: Capsule())
+                                    }
+                                }
+                            }
+                        }.padding(.horizontal, 12).padding(.bottom, 4)
+                    }
+
                     // 输入区：固定在底部；TextEditor 不自动聚焦（进页面不弹键盘）
-                    HStack(alignment: .bottom, spacing: 10) {
+                    HStack(alignment: .bottom, spacing: 8) {
+                        // 附件按钮：从"文件"App 选图片或任意文件，可多选
+                        Button { showFileImporter = true } label: {
+                            Image(systemName: "paperclip.circle.fill").font(.system(size: 28))
+                                .foregroundStyle(.cyan)
+                        }.disabled(vm.isBusy)
                         TextEditor(text: $input).frame(minHeight: 40, maxHeight: 100)
                             .focused($inputFocused)
                             .padding(8).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
@@ -103,11 +136,12 @@ struct ContentView: View {
                         } else {
                             Button {
                                 let t = input; input = ""; inputFocused = false
-                                vm.enqueue(t)
+                                let atts = pendingAttachments; pendingAttachments = []
+                                vm.enqueue(t, attachments: atts)
                             } label: {
                                 Image(systemName: "arrow.up.circle.fill").font(.system(size: 30))
                                     .foregroundStyle(.blue)
-                            }.disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            }.disabled(input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pendingAttachments.isEmpty)
                         }
                     }
                     .padding(12).background(.ultraThinMaterial)
@@ -132,6 +166,21 @@ struct ContentView: View {
         .sheet(isPresented: $showSandbox) { SandboxView() }
         .sheet(isPresented: $showSessions) { SessionsView().environmentObject(vm) }
         .sheet(isPresented: $showEndpoints) { EndpointsView().environmentObject(vm) }
+        .fileImporter(isPresented: $showFileImporter, allowedContentTypes: [.data], allowsMultipleSelection: true) { result in
+            switch result {
+            case .success(let urls):
+                attachError = ""
+                Task { @MainActor in
+                    for u in urls {
+                        let r = await FileAttachmentService.from(url: u)
+                        if let a = r.attachment { pendingAttachments.append(a) }
+                        else if let e = r.error { attachError = e }
+                    }
+                }
+            case .failure(let e):
+                attachError = "选择失败：\(e.localizedDescription)"
+            }
+        }
         .onAppear { vm.resumeIfNeeded(); if vm.settings.keepAlive { KeepAliveService.shared.start() } }
     }
 

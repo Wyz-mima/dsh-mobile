@@ -69,15 +69,17 @@ final class ChatViewModel: ObservableObject {
 
     // 入口：入队（流式逐条），或直接执行
     // 支持 slash 指令：/绘图 描述 → 第一个启用的 image 端点；/视频、/语音 同理；/模型名 或 @模型名 → 指定端点
-    func enqueue(_ text: String, endpointID: UUID? = nil) {
+    func enqueue(_ text: String, endpointID: UUID? = nil, attachments: [MediaAttachment] = []) {
         var finalText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         var finalEndpoint = endpointID
         if finalEndpoint == nil, let parsed = parseCommand(finalText) {
             finalText = parsed.text
             finalEndpoint = parsed.endpointID
         }
+        // 允许只发附件不带文字（配一句占位，便于模型理解）
+        if finalText.isEmpty && !attachments.isEmpty { finalText = "（见附件）" }
         guard !finalText.isEmpty else { return }
-        queue.append(QueueItem(text: finalText, endpointID: finalEndpoint))
+        queue.append(QueueItem(text: finalText, endpointID: finalEndpoint, attachments: attachments))
         saveQueue()
         statusText = "已入队 \(queue.count) 条"
         if settings.streamQueue { Task { await drainQueue() } }
@@ -125,13 +127,13 @@ final class ChatViewModel: ObservableObject {
         while !queue.isEmpty {
             let item = queue.removeFirst(); saveQueue()
             statusText = "处理中 · 还剩 \(queue.count) 条"
-            await perform(item.text, resume: false, endpointID: item.endpointID)
+            await perform(item.text, resume: false, endpointID: item.endpointID, attachments: item.attachments)
         }
         statusText = isBusy ? "" : "就绪"
     }
 
     // 核心执行：判断是生成端点还是普通对话
-    private func perform(_ text: String, resume: Bool, endpointID: UUID?) async {
+    private func perform(_ text: String, resume: Bool, endpointID: UUID?, attachments: [MediaAttachment] = []) async {
         guard !text.isEmpty, !isBusy else { return }
         isBusy = true; cancelRequested = false; defer { isBusy = false; cancelRequested = false }
 
@@ -145,19 +147,30 @@ final class ChatViewModel: ObservableObject {
         // 普通对话（含自定义 chat 端点）
         var s = current
         if !resume {
-            s.messages.append(ChatMessage(role: "user", content: text))
+            s.messages.append(ChatMessage(role: "user", content: text, attachments: attachments))
             if s.title == "新会话" { s.title = String(text.prefix(18)) }
             s.messages.append(ChatMessage(role: "assistant", streaming: true))
             current = s; saveSessions()
         }
         UserDefaults.standard.set(try? JSONEncoder().encode(PendingTask(sessionID: currentID, text: text, at: Date())), forKey: pendingKey)
 
-        let useCustom = activeChatEndpoint != nil && !settings.useLocalBackend
-        let base = useCustom ? activeChatEndpoint!.baseURL
-                    : (settings.useLocalBackend ? settings.localBackendURL : settings.baseURL)
-        let key = useCustom ? activeChatEndpoint!.apiKey : settings.apiKey
-        let model = useCustom ? activeChatEndpoint!.model : settings.model
-        let effort = (settings.useLocalBackend || useCustom) ? nil : settings.reasoningEffort
+        // 本地大模型优先级最高：导入的模型指向自己的推理服务
+        let localModel = settings.useLocalModel ? settings.localModels.first(where: { $0.id == settings.activeLocalModelID }) : nil
+        let useCustom = activeChatEndpoint != nil && !settings.useLocalBackend && localModel == nil
+        let base: String
+        let key: String
+        let model: String
+        if let lm = localModel {
+            base = lm.endpoint; key = lm.apiKey; model = lm.modelID
+        } else if useCustom {
+            base = activeChatEndpoint!.baseURL; key = activeChatEndpoint!.apiKey; model = activeChatEndpoint!.model
+        } else if settings.useLocalBackend {
+            base = settings.localBackendURL; key = settings.apiKey; model = settings.model
+        } else {
+            base = settings.baseURL; key = settings.apiKey; model = settings.model
+        }
+        let effort = (settings.useLocalBackend || useCustom || localModel != nil) ? nil : settings.reasoningEffort
+        let useCompatProtocol = localModel == nil   // 本地模型走标准 OpenAI /chat/completions，不走自建后端的 /api/chat
 
         let baseSystem = (settings.mode.systemHint + "\n" + settings.systemPrompt).trimmingCharacters(in: .whitespacesAndNewlines)
         let systemText = (baseSystem.isEmpty ? "你是 DeepSeek Harness 手机助手。" : baseSystem) + memory.promptBlock()
@@ -165,14 +178,21 @@ final class ChatViewModel: ObservableObject {
         let N = settings.maxContext
         let history = current.messages.filter { $0.role == "user" || ($0.role == "assistant" && !$0.content.isEmpty) }
         let clipped = history.count > N ? Array(history.suffix(N)) : history
-        for m in clipped { msgs.append(["role": m.role, "content": m.content]) }
+        for m in clipped {
+            if m.role == "user" && !m.attachments.isEmpty {
+                // 图片走 image_url（data URI），其它文件走文本 base64；标准 OpenAI 多模态格式
+                msgs.append(["role": "user", "content": FileAttachmentService.multimodalContent(text: m.content, attachments: m.attachments)])
+            } else {
+                msgs.append(["role": m.role, "content": m.content])
+            }
+        }
 
         let tools = settings.agentEnabled && !useCustom ? pluginStore.toolDefinitions() : []
         if settings.agentEnabled && !tools.isEmpty {
             for _ in 0..<max(1, settings.maxToolTurns) {
                 if cancelRequested { break }
                 let resp = await APIService.once(baseURL: base, apiKey: key, model: model,
-                                                 messages: msgs, tools: tools, localBackend: settings.useLocalBackend,
+                                                 messages: msgs, tools: tools, localBackend: useCompatProtocol ? settings.useLocalBackend : false,
                                                  reasoningEffort: effort)
                 guard let obj = resp,
                       let choices = obj["choices"] as? [[String: Any]],
@@ -211,7 +231,7 @@ final class ChatViewModel: ObservableObject {
         } else {
             await APIService.stream(baseURL: base, apiKey: key, model: model,
                                     messages: msgs, reasoningEffort: effort, tools: nil,
-                                    localBackend: settings.useLocalBackend,
+                                    localBackend: useCompatProtocol ? settings.useLocalBackend : false,
                                     isCancelled: { [weak self] in self?.cancelRequested ?? false }) { [weak self] ev in
                 Task { @MainActor [weak self] in
                     guard let self else { return }
