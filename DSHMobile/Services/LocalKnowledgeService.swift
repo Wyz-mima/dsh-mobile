@@ -151,13 +151,17 @@ private struct BM25Index {
         for term in terms {
             guard let postingList = postings[term] else { continue }
             let df = postingList.count
-            let idf = log(1.0 + Double(n - df + 0.5) / Double(df + 0.5))
+            let nD: Double = Double(n)
+            let dfD: Double = Double(df)
+            let idfArg: Double = 1.0 + (nD - dfD + 0.5) / (dfD + 0.5)
+            let idf: Double = log(idfArg)
             for posting in postingList {
-                let dl = Double(docLens[posting.chunkID] ?? 0)
-                let tf = Double(posting.tf)
-                let denom = tf + k1 * (1 - b + b * dl / avgdl)
-                let contribution = idf * tf * (k1 + 1) / denom
-                let current = scores[posting.chunkID] ?? 0
+                let dl: Double = Double(docLens[posting.chunkID] ?? 0)
+                let tf: Double = Double(posting.tf)
+                let norm: Double = 1.0 - b + b * dl / avgdl
+                let denom: Double = tf + k1 * norm
+                let contribution: Double = idf * tf * (k1 + 1.0) / denom
+                let current: Double = scores[posting.chunkID] ?? 0.0
                 scores[posting.chunkID] = current + contribution
             }
         }

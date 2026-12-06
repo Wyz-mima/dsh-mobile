@@ -6,6 +6,11 @@ struct DSHMobileApp: App {
     @StateObject private var lock = LockService.shared
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        // 必须最早安装：预热 UserDefaults 快照缓冲 + 注册信号捕获
+        CrashGuard.install()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -14,6 +19,8 @@ struct DSHMobileApp: App {
                 .onAppear {
                     // 预加载 Python 运行时（首次约 10MB，之后走缓存）
                     _ = PythonSandboxService.shared
+                    // 启动 30s 原子状态快照（崩溃恢复）
+                    StateSnapshotStore.shared.start(vm: vm)
                 }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {

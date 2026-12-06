@@ -19,6 +19,7 @@ struct ContentView: View {
     @State private var scrollProxy: ScrollViewProxy? = nil
     @State private var showScrollToBottom = false
     @State private var copiedToast = ""
+    @State private var showRecovery = false
 
     var body: some View {
         NavigationStack {
@@ -293,6 +294,20 @@ struct ContentView: View {
                let last = vm.current.messages.last, last.role == "assistant", !last.content.isEmpty {
                 speech.speak(last.content, rate: Float(vm.settings.speechRate))
             }
+        }
+        // 崩溃恢复：有紧急快照才提示，不自动覆盖现有会话
+        .onAppear { showRecovery = CrashGuard.checkAndOfferRecovery() }
+        .alert("上次异常退出", isPresented: $showRecovery) {
+            Button("恢复上次会话") {
+                if !CrashGuard.restore(into: vm) { vm.statusText = "快照已损坏，无法恢复" }
+                showRecovery = false
+            }
+            Button("丢弃", role: .destructive) {
+                CrashGuard.clearSnapshot()
+                showRecovery = false
+            }
+        } message: {
+            Text("检测到崩溃时保存的紧急快照，是否恢复到上次会话状态？")
         }
     }
 
