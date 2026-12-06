@@ -269,11 +269,20 @@ struct AppSettings: Codable {
     var apiProfiles: [ApiProfile] = []         // 多个可切换的主 API 配置
     var activeApiID: UUID? = nil               // 当前选中的主 API
 
+    // 新增个性化 / 隐私设置（均有默认值，老数据升级不丢）
+    var theme: AppTheme = .midnight             // 主题配色
+    var speechEnabled: Bool = true             // 显示语音输入按钮
+    var autoSpeak: Bool = false                // 回答完成后自动朗读
+    var speechRate: Double = 0.5              // 朗读语速
+    var showCodeHighlight: Bool = true        // 代码块语法高亮
+    var fontScale: Double = 1.0              // 正文字体缩放
+
     enum CodingKeys: String, CodingKey {
         case baseURL, apiKey, model, reasoningEffort, maxContext, maxToolTurns
         case systemPrompt, mode, agentEnabled, keepAlive, useLocalBackend
         case localBackendURL, endpoints, activeEndpointID, autoDetectMedia, streamQueue
         case useLocalModel, localModels, activeLocalModelID, apiProfiles, activeApiID
+        case theme, speechEnabled, autoSpeak, speechRate, showCodeHighlight, fontScale
     }
     init() {}
     init(from decoder: Decoder) throws {
@@ -299,6 +308,12 @@ struct AppSettings: Codable {
         activeLocalModelID = (try? c.decode(UUID.self, forKey: .activeLocalModelID))
         apiProfiles = (try? c.decode([ApiProfile].self, forKey: .apiProfiles)) ?? []
         activeApiID = (try? c.decode(UUID.self, forKey: .activeApiID))
+        theme = (try? c.decode(AppTheme.self, forKey: .theme)) ?? .midnight
+        speechEnabled = (try? c.decode(Bool.self, forKey: .speechEnabled)) ?? true
+        autoSpeak = (try? c.decode(Bool.self, forKey: .autoSpeak)) ?? false
+        speechRate = (try? c.decode(Double.self, forKey: .speechRate)) ?? 0.5
+        showCodeHighlight = (try? c.decode(Bool.self, forKey: .showCodeHighlight)) ?? true
+        fontScale = (try? c.decode(Double.self, forKey: .fontScale)) ?? 1.0
     }
 }
 

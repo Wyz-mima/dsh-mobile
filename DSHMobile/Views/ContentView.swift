@@ -13,16 +13,23 @@ struct ContentView: View {
     @State private var showFileImporter = false
     @State private var pendingAttachments: [MediaAttachment] = []
     @State private var attachError = ""
+    // 新增：语音、滚动锚点、锁定
+    @StateObject private var speech = SpeechService.shared
+    @EnvironmentObject private var lock: LockService
+    @State private var scrollProxy: ScrollViewProxy? = nil
+    @State private var showScrollToBottom = false
+    @State private var copiedToast = ""
 
     var body: some View {
         NavigationStack {
             ZStack {
-                // 动态光晕背景
-                LinearGradient(colors: [Color(hex: "0b1020"), Color(hex: "141a35"), Color(hex: "0b1020")],
+                // 动态光晕背景（跟随主题）
+                let theme = vm.settings.theme
+                LinearGradient(colors: theme.background,
                                startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-                Circle().fill(Color.blue.opacity(0.18)).blur(radius: 90)
+                Circle().fill(theme.glowA.opacity(0.18)).blur(radius: 90)
                     .frame(width: 320, height: 320).offset(x: -130, y: -280)
-                Circle().fill(Color.purple.opacity(0.15)).blur(radius: 90)
+                Circle().fill(theme.glowB.opacity(0.15)).blur(radius: 90)
                     .frame(width: 340, height: 340).offset(x: 150, y: 300)
 
                 VStack(spacing: 0) {
@@ -84,13 +91,42 @@ struct ContentView: View {
                         .background(.ultraThinMaterial)
                     }
 
-                    // 消息列表
-                    ScrollView {
-                        LazyVStack(spacing: 12) {
-                            ForEach(vm.current.messages) { msg in MessageBubble(message: msg) }
-                        }.padding(12)
+                    // 消息列表（带滚动锚点 + 跳到最新）
+                    ZStack {
+                        ScrollViewReader { proxy in
+                            ScrollView {
+                                LazyVStack(spacing: 12) {
+                                    ForEach(vm.current.messages) { msg in
+                                        MessageBubble(message: msg)
+                                            .id(msg.id)
+                                    }
+                                    // 锚点：最后一条之后
+                                    Color.clear.frame(height: 1).id("bottomAnchor")
+                                }.padding(12)
+                            }
+                            .scrollContentBackground(.hidden)
+                            .onAppear { scrollProxy = proxy }
+                            .onChange(of: vm.current.messages.count) { _, _ in
+                                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo("bottomAnchor", anchor: .bottom) }
+                            }
+                        }
+                        // 上滑时浮现"跳到最新"玻璃胶囊
+                        if showScrollToBottom {
+                            VStack {
+                                Spacer()
+                                Button {
+                                    withAnimation { scrollProxy?.scrollTo("bottomAnchor", anchor: .bottom) }
+                                    showScrollToBottom = false
+                                } label: {
+                                    Image(systemName: "chevron.down.circle.fill")
+                                        .font(.system(size: 30))
+                                        .foregroundStyle(.white)
+                                        .background(.ultraThinMaterial, in: Circle())
+                                }
+                                .padding(.bottom, 8)
+                            }
+                        }
                     }
-                    .scrollContentBackground(.hidden)
 
                     // 待发送附件预览条（可单个移除）
                     if !pendingAttachments.isEmpty || !attachError.isEmpty {
@@ -123,6 +159,21 @@ struct ContentView: View {
                             Image(systemName: "paperclip.circle.fill").font(.system(size: 28))
                                 .foregroundStyle(.cyan)
                         }.disabled(vm.isBusy)
+                        // 语音输入按钮：点一下开始听写，再点停止
+                        if vm.settings.speechEnabled {
+                            Button {
+                                if speech.isListening { speech.stopListening() }
+                                else {
+                                    Task { await speech.requestAuth() }
+                                    speech.startListening { text in input = text }
+                                }
+                            } label: {
+                                Image(systemName: speech.isListening ? "mic.circle.fill" : "mic.circle")
+                                    .font(.system(size: 28))
+                                    .foregroundStyle(speech.isListening ? .red : .green)
+                                    .symbolEffect(.pulse, isActive: speech.isListening)
+                            }.disabled(vm.isBusy)
+                        }
                         TextEditor(text: $input).frame(minHeight: 40, maxHeight: 100)
                             .focused($inputFocused)
                             .padding(8).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
@@ -149,6 +200,39 @@ struct ContentView: View {
             }
             .navigationTitle("DSH Mobile")
             .navigationBarTitleDisplayMode(.inline)
+            .overlay(alignment: .top) {
+                // 语音/复制提示条
+                if !speech.speechError.isEmpty || !copiedToast.isEmpty {
+                    Text(!copiedToast.isEmpty ? copiedToast : speech.speechError)
+                        .font(.caption).padding(.horizontal, 14).padding(.vertical, 6)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding(.top, 4)
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                copiedToast = ""; speech.speechError = ""
+                            }
+                        }
+                }
+            }
+            // 启动锁遮罩
+            .overlay {
+                if lock.lockEnabled && !lock.isUnlocked {
+                    ZStack {
+                        Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
+                        VStack(spacing: 20) {
+                            Image(systemName: "lock.shield.fill").font(.system(size: 56)).foregroundStyle(vm.settings.theme.accent)
+                            Text("DSH Mobile 已锁定").font(.title2.bold())
+                            Button {
+                                Task { _ = await lock.unlock() }
+                            } label: {
+                                Label("解锁（\(lock.biometryLabel)）", systemImage: "faceid")
+                                    .padding().background(.ultraThinMaterial, in: Capsule())
+                            }
+                        }
+                    }
+                }
+            }
+            .environment(\.appTheme, vm.settings.theme)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 4) {
@@ -156,6 +240,9 @@ struct ContentView: View {
                         Button { showPlugins = true } label: { Image(systemName: "puzzlepiece.extension") }
                         Button { showSandbox = true } label: { Image(systemName: "terminal") }
                         Button { showSessions = true } label: { Image(systemName: "bubble.left.and.bubble.right") }
+                        if speech.isSpeaking {
+                            Button { speech.stopSpeaking() } label: { Image(systemName: "speaker.slash.fill").foregroundStyle(.red) }
+                        }
                         Button { showSettings = true } label: { Image(systemName: "gearshape") }
                     }
                 }
@@ -181,7 +268,24 @@ struct ContentView: View {
                 attachError = "选择失败：\(e.localizedDescription)"
             }
         }
-        .onAppear { vm.resumeIfNeeded(); if vm.settings.keepAlive { KeepAliveService.shared.start() } }
+        .onAppear {
+            vm.resumeIfNeeded()
+            if vm.settings.keepAlive { KeepAliveService.shared.start() }
+            if !lock.lockEnabled { lock.isUnlocked = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            lock.appDidEnterBackground()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            lock.appWillEnterForeground()
+        }
+        // 回答完成后自动朗读（检测最后一条 assistant 完成）
+        .onChange(of: vm.isBusy) { _, busy in
+            if !busy && vm.settings.autoSpeak,
+               let last = vm.current.messages.last, last.role == "assistant", !last.content.isEmpty {
+                speech.speak(last.content, rate: Float(vm.settings.speechRate))
+            }
+        }
     }
 
     func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
@@ -196,10 +300,13 @@ struct ContentView: View {
     }
 }
 
-// 消息气泡：思考过程默认展开 + 多模态渲染
+// 消息气泡：思考过程 + 多模态 + 代码高亮 + 长按菜单 + 字体缩放
 struct MessageBubble: View {
     let message: ChatMessage
     @State private var showReasoning = false
+    @EnvironmentObject var vm: ChatViewModel
+    @Environment(\.appTheme) var theme
+
     var body: some View {
         HStack {
             if message.role == "user" { Spacer(minLength: 40) }
@@ -216,7 +323,7 @@ struct MessageBubble: View {
                     }
                 }
                 if !message.content.isEmpty {
-                    Text(message.content).textSelection(.enabled)
+                    messageContent
                     if message.streaming { ProgressView().scaleEffect(0.6) }
                 } else if message.role == "assistant" && message.reasoning.isEmpty && message.streaming {
                     HStack(spacing: 6) { ProgressView().scaleEffect(0.6); Text("生成中…").font(.caption2).foregroundStyle(.secondary) }
@@ -231,7 +338,110 @@ struct MessageBubble: View {
             .padding(12)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.15)))
+            .contextMenu { contextMenuItems }
             if message.role != "user" { Spacer(minLength: 40) }
+        }
+    }
+
+    // 正文渲染：流式时纯文本（省性能），完成后按代码块高亮
+    @ViewBuilder
+    private var messageContent: some View {
+        let scale = vm.settings.fontScale
+        if !message.streaming && vm.settings.showCodeHighlight {
+            let blocks = SyntaxHighlighter.codeBlocks(in: message.content)
+            if blocks.isEmpty {
+                Text(message.content).font(.system(size: 15 * scale)).textSelection(.enabled)
+            } else {
+                enrichedContent(blocks, scale: scale)
+            }
+        } else {
+            Text(message.content).font(.system(size: 15 * scale)).textSelection(.enabled)
+        }
+    }
+
+    // 把正文按代码块切成：普通文本 + 高亮代码块（保留所有文字）
+    @ViewBuilder
+    private func enrichedContent(_ blocks: [(lang: String, code: String)], scale: Double) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(segments(in: message.content, blocks: blocks).enumerated()), id: \.offset) { _, seg in
+                if seg.isCode {
+                    codeBlockView((lang: seg.lang, code: seg.text), scale: scale)
+                } else if !seg.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(seg.text).font(.system(size: 15 * scale)).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private struct Segment { let text: String; let lang: String; let isCode: Bool }
+
+    // 用代码块围栏把正文切成有序片段，普通文字不丢
+    private func segments(in markdown: String, blocks: [(lang: String, code: String)]) -> [Segment] {
+        var result: [Segment] = []
+        let ns = markdown as NSString
+        guard let re = try? NSRegularExpression(pattern: "```([\\w+-]*)\\n([\\s\\S]*?)```", options: []) else {
+            return [Segment(text: markdown, lang: "", isCode: false)]
+        }
+        var last = 0
+        for m in re.matches(in: markdown, range: NSRange(location: 0, length: ns.length)) {
+            if m.range.location > last {
+                let plain = ns.substring(with: NSRange(location: last, length: m.range.location - last))
+                result.append(Segment(text: plain, lang: "", isCode: false))
+            }
+            let lang = ns.substring(with: m.range(at: 1))
+            let code = ns.substring(with: m.range(at: 2)).trimmingCharacters(in: .whitespacesAndNewlines)
+            result.append(Segment(text: code, lang: lang, isCode: true))
+            last = NSMaxRange(m.range)
+        }
+        if last < ns.length {
+            result.append(Segment(text: ns.substring(from: last), lang: "", isCode: false))
+        }
+        return result
+    }
+
+    @ViewBuilder
+    private func codeBlockView(_ block: (lang: String, code: String), scale: Double) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(block.lang.isEmpty ? "代码" : block.lang).font(.caption2).foregroundStyle(.secondary)
+                Spacer()
+                Button {
+                    UIPasteboard.general.string = block.code
+                } label: {
+                    Image(systemName: "doc.on.doc").font(.caption2)
+                }.buttonStyle(.plain)
+            }
+            ScrollView(.horizontal) {
+                Text(SyntaxHighlighter.highlight(block.code, language: block.lang))
+                    .font(.system(size: 13 * scale, design: .monospaced))
+                    .textSelection(.enabled)
+            }
+            .padding(8).background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .padding(8).background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    @ViewBuilder
+    private var contextMenuItems: some View {
+        Button {
+            UIPasteboard.general.string = message.content
+        } label: { Label("复制内容", systemImage: "doc.on.doc") }
+        Button {
+            SpeechService.shared.speak(message.content, rate: Float(vm.settings.speechRate))
+        } label: { Label("朗读", systemImage: "speaker.wave.2") }
+        // 对图片附件做 OCR
+        ForEach(message.attachments.filter { $0.kind == .image }) { att in
+            Button {
+                Task {
+                    let text = if let b64 = att.base64.isEmpty ? nil : att.base64, !b64.isEmpty {
+                        await OCRService.recognize(base64: b64)
+                    } else if let u = att.loadURL {
+                        await OCRService.recognize(textFromURL: u)
+                    } else { "" }
+                    if !text.isEmpty { vm.enqueue("识别图中文字并说明：\n\(text)") }
+                }
+            } label: { Label("识别图中文字（OCR）", systemImage: "text.viewfinder") }
         }
     }
 }

@@ -7,6 +7,7 @@ struct SettingsView: View {
     @State private var showMemory = false
     @State private var showLocalModels = false
     @State private var showApiProfiles = false
+    @State private var showPrivacy = false
     var body: some View {
         NavigationStack {
             Form {
@@ -84,6 +85,32 @@ struct SettingsView: View {
                         }
                     }
                 }
+                Section("外观与语音") {
+                    Picker("主题", selection: $vm.settings.theme) {
+                        ForEach(AppTheme.allCases) { Text($0.rawValue).tag($0) }
+                    }
+                    Slider(value: $vm.settings.fontScale, in: 0.8...1.5, step: 0.05) {
+                        Text("正文字号：\(Int(vm.settings.fontScale * 100))%")
+                    }
+                    Toggle("代码块语法高亮", isOn: $vm.settings.showCodeHighlight)
+                    Toggle("显示语音输入按钮", isOn: $vm.settings.speechEnabled)
+                    Toggle("回答后自动朗读", isOn: $vm.settings.autoSpeak)
+                    Slider(value: $vm.settings.speechRate, in: 0.1...1.0, step: 0.05) {
+                        Text("朗读语速：\(Int(vm.settings.speechRate * 100))%")
+                    }
+                }
+                Section {
+                    Button {
+                        showPrivacy = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "lock.shield").foregroundStyle(.green)
+                            Text("隐私与安全（启动锁 / API Key）")
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 Section("其他") {
                     Picker("运行模式", selection: $vm.settings.mode) {
                         ForEach(RunMode.allCases) { Text($0.rawValue).tag($0) }
@@ -103,6 +130,61 @@ struct SettingsView: View {
             .sheet(isPresented: $showMemory) { MemoryView().environmentObject(vm) }
             .sheet(isPresented: $showLocalModels) { LocalModelsView().environmentObject(vm) }
             .sheet(isPresented: $showApiProfiles) { ApiProfilesView().environmentObject(vm) }
+            .sheet(isPresented: $showPrivacy) { PrivacyView().environmentObject(vm).environmentObject(LockService.shared) }
+        }
+    }
+}
+
+// 隐私与安全设置：启动锁 + API Key 安全存储
+struct PrivacyView: View {
+    @EnvironmentObject var vm: ChatViewModel
+    @EnvironmentObject var lock: LockService
+    @Environment(\.dismiss) var dismiss
+    @State private var keyInput = ""
+    @State private var showKey = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("App 启动锁") {
+                    Toggle("启用启动锁（\(lock.biometryLabel)）", isOn: $lock.lockEnabled)
+                    Picker("自动锁定", selection: $lock.autoLockMinutes) {
+                        Text("离开立即锁").tag(0)
+                        Text("1 分钟").tag(1)
+                        Text("5 分钟").tag(5)
+                        Text("15 分钟").tag(15)
+                    }
+                    Button("立即测试解锁") {
+                        Task { _ = await lock.unlock() }
+                    }
+                }
+                Section("API Key 安全存储（系统钥匙串）") {
+                    SecureField("新 API Key", text: $keyInput)
+                    HStack {
+                        Button("存到钥匙串") {
+                            guard !keyInput.isEmpty else { return }
+                            KeychainStore.set(keyInput, for: "default_api_key")
+                            vm.settings.apiKey = keyInput
+                            vm.saveCfg()
+                            keyInput = ""
+                        }
+                        Button("读取") {
+                            if let k = KeychainStore.get("default_api_key") { keyInput = k; showKey = true }
+                        }
+                        Button("删除") { KeychainStore.delete("default_api_key"); keyInput = "" }
+                    }
+                    if let stored = KeychainStore.get("default_api_key") {
+                        Text("已存：\(KeychainStore.mask(stored))").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Section("说明") {
+                    Text("启动锁用设备自带的 Face ID / Touch ID，失败回退设备密码。API Key 存进系统钥匙串，比明文存储更安全。")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .navigationTitle("隐私与安全").toolbar {
+                ToolbarItem(placement: .topBarTrailing) { Button("完成") { vm.saveCfg(); dismiss() } }
+            }
         }
     }
 }

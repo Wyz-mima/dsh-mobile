@@ -3,12 +3,14 @@ import SwiftUI
 @main
 struct DSHMobileApp: App {
     @StateObject private var vm = ChatViewModel()
+    @StateObject private var lock = LockService.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(vm)
+                .environmentObject(lock)
                 .onAppear {
                     // 预加载 Python 运行时（首次约 10MB，之后走缓存）
                     _ = PythonSandboxService.shared
