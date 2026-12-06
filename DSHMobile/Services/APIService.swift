@@ -71,7 +71,8 @@ struct APIService {
                       let delta = first["delta"] as? [String: Any] else { continue }
                 var ev = StreamEvent()
                 ev.content = delta["content"] as? String ?? ""
-                ev.reasoning = delta["reasoning_content"] as? String ?? ""
+                // 兼容两种思考字段名：DeepSeek 用 reasoning_content，OpenAI/vLLM 用 reasoning
+                ev.reasoning = (delta["reasoning_content"] as? String ?? "") + (delta["reasoning"] as? String ?? "")
                 if let tcs = delta["tool_calls"] as? [[String: Any]] { ev.toolCalls = tcs }
                 onEvent(ev)
             }
