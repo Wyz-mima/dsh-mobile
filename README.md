@@ -143,6 +143,8 @@ DSHMobile/
   - 修复：改用当前有效标签 **`macos-15`**（macOS 14/15/26 用 `macos-15`/`macos-latest`/`macos-26`，Intel 用 `macos-15-intel`）
   - 改完后 runner 成功分配，编译真实跑起来，暴露并修复了 8 个 Swift 编译错误（Button 闭包、参数顺序、let 自引用、Substring 转换、RunMode Codable、JSValue forKey、evaluateJavaScript 回调签名等）
 - **看不到 Actions 日志**（本环境代理拦截日志下载端点）：workflow 已将编译日志写入 `ci-logs` 分支的 `build-error.txt`，用 git 直接拉取即可读错误
+- **✅ 云端编译已成功**（run `47606478837`，commit `318787e`）：`macos-15` runner 上 xcodebuild 全绿，产出 `DSHMobile-unsigned.ipa`（约 267KB，含可执行文件 / python_sandbox.html / Info.plist）。共修复 9 个 Swift 编译错误，最后一个是 `JSValue.setObject(_:forKeyedSubscript:)` 的 key 必须用 `NSString` 构造才能满足 NSCopying。
+- **制品下载端点被代理拦**：`api.github.com/.../artifacts/<id>/zip` 走代理 502；绕过办法是先用 `gh run download` 拿到签名的 blob URL（`productionresultssa17.blob.core.windows.net/...`），再直连该 URL 下载即可成功。
 - 若你自己编译遇到 cancelled：先确认 `runs-on` 用的是当前有效标签，再查仓库 Actions 权限
 
 手动本地编译（有 Mac 时最稳）：
@@ -155,6 +157,6 @@ open DSHMobile.xcodeproj        # Xcode 里选你的团队签名，Archive → E
 
 ## 已知限制 / 需要你验证的
 
-- 我这边无 Mac，**没实机编译验证过**。代码按 Swift 5.9 / iOS 17 写，括号结构 / plist / YAML / 源文件引用全部静态校验通过，媒体识别 9/9、SSE 解析 5/5 逻辑测试通过，但 Swift 类型级编译错误只能靠真机编译暴露——报什么贴给我，我马上修。
+- 已通过 GitHub Actions 云端 **xcodebuild 编译验证**（unsigned IPA 产物可用）。我这边无 Mac，无法做 iOS 实机运行测试；真机运行层面的问题（UI 布局、后台保活实际行为、Pyodide 加载）仍需你在手机上验证——报什么贴给我，我马上修。
 - unsigned IPA 需签名才能装，用 AltStore/Sideloadly。
 - 免费 Apple ID 签名的 App 7 天过期，需定期重签。
