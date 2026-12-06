@@ -15,8 +15,8 @@ struct LocalModelService {
         return dir
     }
 
-    // 从"文件"App 选中的 URL 复制一份进沙盒，返回存好的文件名
-    func importFile(from url: URL) -> Result<(fileName: String, size: Int64), String> {
+    // 从"文件"App 选中的 URL 复制一份进沙盒，返回 (文件名, 大小, 错误)
+    func importFile(from url: URL) -> (fileName: String, size: Int64, error: String?) {
         let accessed = url.startAccessingSecurityScopedResource()
         defer { if accessed { url.stopAccessingSecurityScopedResource() } }
         let name = url.lastPathComponent
@@ -37,9 +37,9 @@ struct LocalModelService {
             }
             try FileManager.default.copyItem(at: url, to: finalDest)
             let size = (try? FileManager.default.attributesOfItem(atPath: finalDest.path)[.size] as? Int64) ?? 0
-            return .success((finalDest.lastPathComponent, size))
+            return (finalDest.lastPathComponent, size, nil)
         } catch {
-            return .failure("导入失败：\(error.localizedDescription)")
+            return ("", 0, "导入失败：\(error.localizedDescription)")
         }
     }
 

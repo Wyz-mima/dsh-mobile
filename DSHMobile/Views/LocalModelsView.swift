@@ -77,15 +77,15 @@ struct LocalModelsView: View {
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [.data]) { result in
                 switch result {
                 case .success(let url):
-                    switch LocalModelService.shared.importFile(from: url) {
-                    case .success(let (fileName, size)):
-                        let m = LocalModel(name: url.lastPathComponent, fileName: fileName, sizeBytes: size,
+                    let r = LocalModelService.shared.importFile(from: url)
+                    if let e = r.error {
+                        importError = e
+                    } else {
+                        let m = LocalModel(name: url.lastPathComponent, fileName: r.fileName, sizeBytes: r.size,
                                            format: LocalModel.format(of: url.lastPathComponent))
                         vm.settings.localModels.append(m)
                         if vm.settings.activeLocalModelID == nil { vm.settings.activeLocalModelID = m.id }
                         importError = ""; vm.saveCfg()
-                    case .failure(let e):
-                        importError = e
                     }
                 case .failure(let e):
                     importError = "选择失败：\(e.localizedDescription)"
