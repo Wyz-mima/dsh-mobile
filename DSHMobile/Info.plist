@@ -6,6 +6,7 @@
     <key>CFBundleDisplayName</key><string>DSH Mobile</string>
     <key>CFBundleIdentifier</key><string>com.dshmobile.app</string>
     <key>CFBundleName</key><string>DSHMobile</string>
+    <key>CFBundleExecutable</key><string>DSHMobile</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.0</string>
     <key>CFBundleVersion</key><string>1</string>
