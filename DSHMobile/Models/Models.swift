@@ -212,7 +212,7 @@ struct CustomEndpoint: Identifiable, Codable, Hashable {
 }
 
 // MARK: - 运行模式
-enum RunMode: String, CaseIterable, Identifiable {
+enum RunMode: String, Codable, CaseIterable, Identifiable {
     case standard = "标准"
     case ptc = "PTC 工具"
     case minimal = "极简"

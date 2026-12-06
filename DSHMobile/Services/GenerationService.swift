@@ -87,7 +87,7 @@ struct GenerationService {
                     }
                 }
                 if result.attachments.isEmpty, result.text.isEmpty {
-                    result.text = String(data: data, encoding: .utf8)?.prefix(2000) ?? "（已生成，但无法识别产物格式）"
+                    result.text = String(String(data: data, encoding: .utf8)?.prefix(2000) ?? "（已生成，但无法识别产物格式）")
                 }
             } else {
                 // 非 JSON 二进制兜底

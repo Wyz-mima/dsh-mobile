@@ -24,7 +24,6 @@ final class PluginStore: ObservableObject {
 
     static let defaults: [Plugin] = [
         Plugin(name: "python_exec", desc: "【Python】执行任意 Python 代码，参数 code（可联网、可 pip install）",
-               language: "python",
                code: """
 import json
 code = input.get('code', 'print("hello")')
@@ -33,6 +32,7 @@ exec(compile(code, '<dsh>', 'exec'), g)
 result = g.get('result', None)
 json.dumps({'ok': True, 'result': result}, default=str)
 """,
+               language: "python",
                parameters: ["type":"object","properties":["code":["type":"string","description":"要执行的 Python 代码，用 result 变量返回结果"]],"required":["code"]]),
         Plugin(name: "calculator", desc: "安全算术计算，参数 expr",
                code: """

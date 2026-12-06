@@ -57,7 +57,6 @@ struct APIService {
             if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
                 onEvent(StreamEvent(error: "HTTP \(http.statusCode)")); return
             }
-            var buf = ""
             for try await line in bytes.lines {
                 guard line.hasPrefix("data:") else { continue }
                 let data = String(line.dropFirst(5)).trimmingCharacters(in: .whitespaces)

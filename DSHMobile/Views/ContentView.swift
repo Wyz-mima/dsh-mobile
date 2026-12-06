@@ -179,7 +179,7 @@ struct MessageBubble: View {
 
 extension Color {
     init(hex: String) {
-        let h = h; var r: UInt64 = 0; Scanner(string: String(h.dropFirst())).scanHexInt64(&r)
+        let h = hex; var r: UInt64 = 0; Scanner(string: String(h.dropFirst())).scanHexInt64(&r)
         self.init(red: Double((r >> 16) & 0xff)/255, green: Double((r >> 8) & 0xff)/255, blue: Double(r & 0xff)/255)
     }
 }

@@ -43,10 +43,15 @@ struct MediaAttachmentView: View {
                     image.resizable().scaledToFit().frame(maxHeight: 320)
                         .onTapGesture { showFull = true }
                         .contextMenu {
-                            Button { saveImageFromURL(u); saved = true } label {
+                            Button(action: {
+                                saveImageFromURL(u)
+                                saved = true
+                            }) {
                                 Label(saved ? "已保存" : "保存到相册", systemImage: saved ? "checkmark" : "square.and.arrow.down")
                             }
-                            Button { UIPasteboard.general.string = u.absoluteString } label {
+                            Button(action: {
+                                UIPasteboard.general.string = u.absoluteString
+                            }) {
                                 Label("复制链接", systemImage: "link")
                             }
                         }

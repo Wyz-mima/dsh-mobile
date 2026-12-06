@@ -51,11 +51,11 @@ struct SandboxService {
                 // 注入 console.log
                 let console = JSValue(newObjectIn: ctx)!
                 let logFn: @convention(block) (JSValue) -> Void = { v in logs.append(v.toString() ?? "") }
-                console.setObject(logFn, forKeyedSubscript: "log" as NSDictionary)
-                ctx.setObject(console, forKeyedSubscript: "console" as NSDictionary)
+                console.setObject(logFn, forKey: "log")
+                ctx.setObject(console, forKey: "console")
 
                 // 注入原生联网桥：JS 里用 fetch(url) 同步拿到字符串
-                ctx.setObject(HTTPBridge(), forKeyedSubscript: "__http" as NSDictionary)
+                ctx.setObject(HTTPBridge(), forKey: "__http")
                 ctx.evaluateScript("""
                 var fetch = function(u){
                   try { var s = __http.fetch(u); try { return JSON.parse(s); } catch(e) { return s; } }

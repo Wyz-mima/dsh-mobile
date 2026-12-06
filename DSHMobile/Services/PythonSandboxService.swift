@@ -81,7 +81,7 @@ final class PythonSandboxService: NSObject, ObservableObject {
         guard isReady else { return RunResult(ok: false, logs: [], error: "Python 未就绪") }
         let escaped = package.replacingOccurrences(of: "'", with: "\\'")
         return await withCheckedContinuation { cont in
-            webView.evaluateJavaScript("installPkg('\(escaped)').then(r => window.webkit.messageHandlers.pyResult.postMessage({id:'__install__', ok:r.ok, result:r.result, error:r.error}));") { _ in
+            webView.evaluateJavaScript("installPkg('\(escaped)').then(r => window.webkit.messageHandlers.pyResult.postMessage({id:'__install__', ok:r.ok, result:r.result, error:r.error}));") { _, _ in
                 cont.resume(returning: RunResult(ok: true, logs: [], value: "已提交安装请求"))
             }
         }

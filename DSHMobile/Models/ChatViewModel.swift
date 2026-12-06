@@ -221,7 +221,7 @@ final class ChatViewModel: ObservableObject {
         if !resume {
             s.messages.append(ChatMessage(role: "user", content: text))
             if s.title == "新会话" { s.title = String(text.prefix(18)) }
-            s.messages.append(ChatMessage(role: "assistant", streaming: true, content: "🎨 正在\(endpoint.kind.label)…"))
+            s.messages.append(ChatMessage(role: "assistant", content: "🎨 正在\(endpoint.kind.label)…", streaming: true))
             current = s; saveSessions()
         }
         let r = await GenerationService.generate(prompt: text, endpoint: endpoint)
