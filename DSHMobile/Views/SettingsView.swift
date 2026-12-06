@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var showLocalModels = false
     @State private var showApiProfiles = false
     @State private var showPrivacy = false
+    @State private var showKnowledge = false
     var body: some View {
         NavigationStack {
             Form {
@@ -60,6 +61,7 @@ struct SettingsView: View {
                     }
                     Toggle("队列逐条发送（流式不打架）", isOn: $vm.settings.streamQueue)
                     Toggle("自动识别回复里的图片/视频/音频", isOn: $vm.settings.autoDetectMedia)
+                    Toggle("本地知识库增强（RAG）", isOn: $vm.settings.knowledgeEnabled)
                 }
                 Section {
                     Button {
@@ -81,6 +83,16 @@ struct SettingsView: View {
                             Text("本地大模型（导入模型文件）")
                             Spacer()
                             Text(vm.settings.useLocalModel ? "已启用" : "\(vm.settings.localModels.count) 个").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    Button {
+                        showKnowledge = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "books.vertical").foregroundStyle(.orange)
+                            Text("本地知识库（文档问答 RAG）")
+                            Spacer()
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -131,6 +143,7 @@ struct SettingsView: View {
             .sheet(isPresented: $showLocalModels) { LocalModelsView().environmentObject(vm) }
             .sheet(isPresented: $showApiProfiles) { ApiProfilesView().environmentObject(vm) }
             .sheet(isPresented: $showPrivacy) { PrivacyView().environmentObject(vm).environmentObject(LockService.shared) }
+            .sheet(isPresented: $showKnowledge) { KnowledgeView() }
         }
     }
 }

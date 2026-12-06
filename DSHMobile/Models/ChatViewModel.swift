@@ -186,11 +186,19 @@ final class ChatViewModel: ObservableObject {
         let useCompatProtocol = localModel == nil   // 本地模型走标准 OpenAI /chat/completions，不走自建后端的 /api/chat
 
         let baseSystem = (settings.mode.systemHint + "\n" + settings.systemPrompt).trimmingCharacters(in: .whitespacesAndNewlines)
-        let systemText = (baseSystem.isEmpty ? "你是 DeepSeek Harness 手机助手。" : baseSystem) + memory.promptBlock()
+        let fallbackSystem = baseSystem.isEmpty ? "你是 DeepSeek Harness 手机助手。" : baseSystem
+        let query = current.messages.last(where: { $0.role == "user" })?.content ?? text
+        let ragBlock = settings.knowledgeEnabled ? knowledgeBlock(for: query) : ""
+        let systemText = fallbackSystem + memory.promptBlock() + ragBlock
         var msgs: [[String: Any]] = [["role": "system", "content": systemText]]
         let N = settings.maxContext
         let history = current.messages.filter { $0.role == "user" || ($0.role == "assistant" && !$0.content.isEmpty) }
-        let clipped = history.count > N ? Array(history.suffix(N)) : history
+        // 上下文压缩：超限时把早期消息折叠成摘要，而不是硬丢弃（保留早期约束）
+        let assembled = ContextCompressor.assemble(history, maxMessages: N)
+        if let summary = assembled.summary {
+            msgs.append(["role": "system", "content": summary])
+        }
+        let clipped = assembled.kept
         for m in clipped {
             if m.role == "user" && !m.attachments.isEmpty {
                 // 图片走 image_url（data URI），其它文件走文本 base64；标准 OpenAI 多模态格式
@@ -385,6 +393,27 @@ final class ChatViewModel: ObservableObject {
             return ["ok": true, "result": ["key": key, "value": value(for: key)]]
         }
         return ["ok": false, "error": "未知 action"]
+    }
+
+    // 本地知识库 RAG：按文档去重、每篇最多 2 块、上限 4 条 / 3000 字符
+    private func knowledgeBlock(for query: String) -> String {
+        let hits = LocalKnowledgeService.shared.search(query, topK: 8)
+        guard !hits.isEmpty else { return "" }
+        var lines: [String] = []
+        var used: [UUID: Int] = [:]
+        var total = 0
+        for hit in hits {
+            let count = used[hit.document.id, default: 0]
+            guard count < 2 else { continue }
+            used[hit.document.id] = count + 1
+            let piece = "[\(lines.count + 1)] \(hit.document.name)：\(hit.chunk.text)"
+            guard total + piece.count <= 3000 else { break }
+            lines.append(piece)
+            total += piece.count
+            if lines.count >= 4 { break }
+        }
+        guard !lines.isEmpty else { return "" }
+        return "\n【参考资料 · 仅据此回答并标注[编号]；与问题无关则忽略】\n" + lines.joined(separator: "\n")
     }
 
     private func pretty(_ obj: Any) -> String {

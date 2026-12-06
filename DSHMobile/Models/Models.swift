@@ -276,6 +276,7 @@ struct AppSettings: Codable {
     var speechRate: Double = 0.5              // 朗读语速
     var showCodeHighlight: Bool = true        // 代码块语法高亮
     var fontScale: Double = 1.0              // 正文字体缩放
+    var knowledgeEnabled: Bool = true        // 本地知识库 RAG 总开关（老数据默认开）
 
     enum CodingKeys: String, CodingKey {
         case baseURL, apiKey, model, reasoningEffort, maxContext, maxToolTurns
@@ -283,6 +284,7 @@ struct AppSettings: Codable {
         case localBackendURL, endpoints, activeEndpointID, autoDetectMedia, streamQueue
         case useLocalModel, localModels, activeLocalModelID, apiProfiles, activeApiID
         case theme, speechEnabled, autoSpeak, speechRate, showCodeHighlight, fontScale
+        case knowledgeEnabled
     }
     init() {}
     init(from decoder: Decoder) throws {
@@ -314,6 +316,7 @@ struct AppSettings: Codable {
         speechRate = (try? c.decode(Double.self, forKey: .speechRate)) ?? 0.5
         showCodeHighlight = (try? c.decode(Bool.self, forKey: .showCodeHighlight)) ?? true
         fontScale = (try? c.decode(Double.self, forKey: .fontScale)) ?? 1.0
+        knowledgeEnabled = (try? c.decode(Bool.self, forKey: .knowledgeEnabled)) ?? true
     }
 }
 
