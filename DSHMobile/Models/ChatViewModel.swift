@@ -47,11 +47,7 @@ final class ChatViewModel: ObservableObject {
     }
 
     func saveCfg() { if let d = try? JSONEncoder().encode(settings) { UserDefaults.standard.set(d, forKey: cfgKey) } }
-    func saveSessions() {
-        guard let d = try? JSONEncoder().encode(sessions) else { return }
-        UserDefaults.standard.set(d, forKey: sessKey)
-        StateSnapshotStore.shared.record(self)   // 即时快照 + 刷新崩溃缓冲
-    }
+    func saveSessions() { if let d = try? JSONEncoder().encode(sessions) { UserDefaults.standard.set(d, forKey: sessKey) } }
     private func saveQueue() { if let d = try? JSONEncoder().encode(queue) { UserDefaults.standard.set(d, forKey: queueKey) } }
 
     func newSession() { let s = ChatSession(); sessions.append(s); currentID = s.id; saveSessions() }

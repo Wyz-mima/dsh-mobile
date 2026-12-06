@@ -29,8 +29,6 @@ let package = Package(
                 "Services/FileAttachmentService.swift",
                 "Services/LocalKnowledgeService.swift",
                 "Services/ContextCompressor.swift",
-                "Services/CrashGuard.swift",
-                "Services/StateSnapshot.swift",
                 "Services/LocalModelService.swift",
                 "Services/MediaDetector.swift",
                 "Services/GenerationService.swift",
