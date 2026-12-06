@@ -27,6 +27,8 @@
     <!-- 语音输入与朗读 -->
     <key>NSSpeechRecognitionUsageDescription</key><string>用语音输入问题，识别在本地/系统完成</string>
     <key>NSMicrophoneUsageDescription</key><string>语音输入需要麦克风权限</string>
+    <!-- 拍照问 AI -->
+    <key>NSCameraUsageDescription</key><string>拍照直接发给 AI 分析</string>
     <!-- 能力放宽：允许用户接任意 http/https 端点（含自建服务、局域网） -->
     <key>NSAppTransportSecurity</key>
     <dict>

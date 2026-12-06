@@ -156,7 +156,9 @@ private struct BM25Index {
                 let dl = Double(docLens[posting.chunkID] ?? 0)
                 let tf = Double(posting.tf)
                 let denom = tf + k1 * (1 - b + b * dl / avgdl)
-                scores[posting.chunkID, default: 0] += idf * tf * (k1 + 1) / denom
+                let contribution = idf * tf * (k1 + 1) / denom
+                let current = scores[posting.chunkID] ?? 0
+                scores[posting.chunkID] = current + contribution
             }
         }
         return scores.sorted { $0.value > $1.value }

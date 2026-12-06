@@ -14,7 +14,7 @@ struct KnowledgeView: View {
     @State private var isImporting = false
     @State private var errorMessage: String?
 
-    private let contentTypes: [UTType] = [.pdf, .plainText, .markdown]
+    private let contentTypes: [UTType] = [.pdf, .plainText]
 
     var body: some View {
         NavigationStack {

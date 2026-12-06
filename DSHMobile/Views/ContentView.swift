@@ -159,6 +159,14 @@ struct ContentView: View {
                             Image(systemName: "paperclip.circle.fill").font(.system(size: 28))
                                 .foregroundStyle(.cyan)
                         }.disabled(vm.isBusy)
+                        // 拍照问 AI：压缩后复用附件管线
+                        CameraCaptureButton { image in
+                            let data = ImageUtils.compress(image, toMaxKB: 1024) ?? Data()
+                            var att = MediaAttachment(kind: .image, mime: "image/jpeg", name: "照片.jpg")
+                            att.base64 = data.base64EncodedString()
+                            pendingAttachments.append(att)
+                        } onError: { msg in attachError = msg }
+                        .disabled(vm.isBusy)
                         // 语音输入按钮：点一下开始听写，再点停止
                         if vm.settings.speechEnabled {
                             Button {

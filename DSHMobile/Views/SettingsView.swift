@@ -9,6 +9,7 @@ struct SettingsView: View {
     @State private var showApiProfiles = false
     @State private var showPrivacy = false
     @State private var showKnowledge = false
+    @State private var showBudget = false
     var body: some View {
         NavigationStack {
             Form {
@@ -21,6 +22,18 @@ struct SettingsView: View {
                             Text("API 配置（可添加多个）")
                             Spacer()
                             Text("\(vm.settings.apiProfiles.filter { $0.enabled }.count) 个").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section {
+                    Button {
+                        showBudget = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "dollarsign.circle").foregroundStyle(.orange)
+                            Text("成本预算与用量")
+                            Spacer()
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
                         }
                     }
@@ -144,6 +157,15 @@ struct SettingsView: View {
             .sheet(isPresented: $showApiProfiles) { ApiProfilesView().environmentObject(vm) }
             .sheet(isPresented: $showPrivacy) { PrivacyView().environmentObject(vm).environmentObject(LockService.shared) }
             .sheet(isPresented: $showKnowledge) { KnowledgeView() }
+            .sheet(isPresented: $showBudget) {
+                BudgetView(profiles:
+                    [BudgetProfile(id: BudgetService.defaultProfileID,
+                                   name: "默认 API", model: vm.settings.model)]
+                    + vm.settings.apiProfiles.map {
+                        BudgetProfile(id: $0.id, name: $0.displayName, model: $0.model)
+                    }
+                )
+            }
         }
     }
 }
