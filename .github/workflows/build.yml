@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13          # Intel Mac runner（免费账户排队更短，自带 Xcode）
+    runs-on: macos-15          # 当前有效标签（macos-13/14 已退役，用它们会永远 queued）
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

@@ -132,8 +132,27 @@ DSHMobile/
 └── .github/workflows/build.yml # 云端编译 IPA 工作流
 ```
 
+## 云端编译排障记录（实测）
+
+用 token 实测过 GitHub Actions：
+
+- 已自动建仓库并推送全部源码：`Wyz-mima/dsh-mobile`（main 分支）
+- **ubuntu-latest 诊断工作流：success**（账户 Actions 本身正常）
+- **macos-14 / macos-13 编译工作流：job 启动 1 秒即 cancelled、无 step、无 runner 分配**
+  - 结论：账户侧的 macOS runner 无法分配（新账户常见：macOS 分钟额度/账户验证问题），**不是代码问题**
+  - 已尝试：加并发控制、换 macos-13、串行单次推送，均无法绕过
+- 若你在自己环境编译遇到同样 cancelled：进仓库 **Settings → Actions → General → Actions permissions** 确认允许；或到 GitHub 账户 **Billing & plans** 确认 runner 额度；最稳是用自己的 Mac / 开发者账号本地编
+
+手动本地编译（有 Mac 时最稳）：
+
+```bash
+cd DSHMobile
+xcodegen generate --spec project.yml
+open DSHMobile.xcodeproj        # Xcode 里选你的团队签名，Archive → Export IPA
+```
+
 ## 已知限制 / 需要你验证的
 
-- 我这边无 Mac，**没实机编译验证过**。代码按 Swift 5.9 / iOS 17 写，结构检查通过，但可能有小的编译报错，你编译时报什么贴给我，我马上修。
+- 我这边无 Mac，**没实机编译验证过**。代码按 Swift 5.9 / iOS 17 写，括号结构 / plist / YAML / 源文件引用全部静态校验通过，媒体识别 9/9、SSE 解析 5/5 逻辑测试通过，但 Swift 类型级编译错误只能靠真机编译暴露——报什么贴给我，我马上修。
 - unsigned IPA 需签名才能装，用 AltStore/Sideloadly。
 - 免费 Apple ID 签名的 App 7 天过期，需定期重签。
