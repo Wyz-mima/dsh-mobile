@@ -35,7 +35,9 @@ let package = Package(
                 "Views/SessionsView.swift",
                 "Views/MediaViews.swift",
                 "Views/EndpointsView.swift",
-                "Views/LocalModelsView.swift"
+                "Views/LocalModelsView.swift",
+                "Views/ApiProfilesView.swift",
+                "Views/WasmBrowserView.swift"
             ]
         )
     ]

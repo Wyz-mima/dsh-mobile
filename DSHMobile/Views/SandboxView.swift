@@ -14,6 +14,8 @@ g.get('result', None)
     @State private var inputText = "{\"a\": 40, \"b\": 2, \"code\": \"result = input['a'] + input['b']\"}"
     @State private var output = ""
     @State private var running = false
+    @State private var pkgName = ""
+    @State private var showWasm = false
     @ObservedObject private var py = PythonSandboxService.shared
 
     private let jsSandbox = SandboxService.default
@@ -44,15 +46,45 @@ g.get('result', None)
                 }
                 Section("输出") {
                     Text(output.isEmpty ? "—" : output).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                    if !py.logs.isEmpty {
+                        Divider()
+                        Text(py.logs.suffix(8).joined(separator: "\n"))
+                            .font(.system(.caption2, design: .monospaced)).foregroundStyle(.secondary).textSelection(.enabled)
+                    }
+                }
+                if language == "python" {
+                    Section("安装 Python 库（PyPI / wheel 直链 / GitHub）") {
+                        HStack {
+                            TextField("包名，如 numpy；或 .whl 直链", text: $pkgName)
+                                .autocapitalization(.none).disableAutocorrection(true)
+                                .font(.system(.caption, design: .monospaced))
+                            Button("安装") {
+                                let p = pkgName.trimmingCharacters(in: .whitespacesAndNewlines)
+                                guard !p.isEmpty else { return }
+                                pkgName = ""
+                                Task { _ = await py.install(package: p) }
+                            }.buttonStyle(.borderedProminent)
+                        }
+                        Text("纯 Python 包基本都能装；带 C 扩展的包需 Pyodide 官方预编译 wheel，装不上会明确报错。GitHub 源码仅纯 Python 可靠。")
+                            .font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+                Section("扩展运行时（实验性）") {
+                    Button { showWasm = true } label: {
+                        Label("打开 WASM 运行时（Linux / C 编译）", systemImage: "terminal.fill")
+                    }
+                    Text("iOS 不给第三方 App 真内核/JIT 权限，无法跑原生 Linux 内核或本地 clang 编译。这里提供 v86 / JSLinux / C 在线编译器的 wasm 页面，能否运行取决于引擎和机型——能跑就跑，跑不动是运行时限制，不是 App 的问题。")
+                        .font(.caption2).foregroundStyle(.secondary)
                 }
                 Section {
-                    Text("Python 走 Pyodide（真 CPython/WASM，首次加载约 10MB，可联网、可 pip install）；JS 走原生 JavaScriptCore。均为 iOS 规则内合规沙盒。")
+                    Text("Python 走 Pyodide（真 CPython/WASM，首次加载约 10MB，可联网、可 pip install 任意纯 Python 库）；JS 走原生 JavaScriptCore。软件配置也可用 AI 让它在对话里用 python_exec 工具改（设置存于沙盒 UserDefaults）。")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("沙盒").toolbar {
                 ToolbarItem(placement: .topBarTrailing) { Button("完成") { dismiss() } }
             }
+            .sheet(isPresented: $showWasm) { WasmBrowserView() }
         }
     }
 

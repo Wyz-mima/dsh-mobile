@@ -29,17 +29,46 @@ async function init() {
   }
 }
 
-// 安装 pip 包（走 micropip，PyPI）
+// 安装包：支持 PyPI 名、wheel URL、GitHub 源码仓库（尝试用 micropip / 源码构建）
+// micropip 的 install 支持：包名、.whl 直链；纯 Python 包基本都能装；
+// 带 C 扩展的包需用 Pyodide 官方 wheel（多数常见包已提供），失败会明确报错。
 async function installPkg(pkg) {
   if (!ready) return { ok: false, error: 'Python 未就绪' };
+  let spec = String(pkg || '').trim();
+  if (!spec) return { ok: false, error: '包名不能为空' };
   try {
     const mp = pyodide.globals.get('micropip');
-    await mp.install(pkg);
+    let detail = '';
+    // GitHub 仓库：尝试把 raw 上的纯 Python 源码按模块拉下来（尽力而为）
+    if (/^https?:\/\/github\.com\//i.test(spec) || spec.startsWith('git+')) {
+      const url = spec.startsWith('git+') ? spec.slice(4) : spec;
+      detail = '（GitHub 源码：若为纯 Python 包，可用 import 直接加载；含 C 扩展需官方 wheel）';
+      // 尝试把它当作 wheel/包说明交给 micropip，失败则给明确提示
+      try { await mp.install(url); }
+      catch (e) { mp.destroy && mp.destroy(); return { ok: false, error: 'GitHub 源码安装失败：' + String(e) + detail }; }
+    } else {
+      await mp.install(spec);
+    }
     mp.destroy && mp.destroy();
-    return { ok: true, result: '已安装 ' + pkg };
+    return { ok: true, result: '已安装 ' + spec + detail };
   } catch (e) {
     return { ok: false, error: String(e) };
   }
+}
+
+// 列出已安装的包
+async function listPkgs() {
+  if (!ready) return [];
+  try {
+    const code = `import micropip, json\njson.dumps([{'name': p.name, 'version': p.version} for p in micropip.list()])`;
+    const out = pyodide.runPython(code);
+    return JSON.parse(out || '[]');
+  } catch (e) { return []; }
+}
+
+// 从源码构建：加载官方预编译 wheel（Pyodide 里 C 扩展只能装 wasm 预编译版）
+async function buildFromSource(spec) {
+  return installPkg(spec); // 统一走 micropip，类型判断交给它
 }
 
 // 执行 Python 代码：input 注入为全局变量 input（dict），捕获 stdout

@@ -61,8 +61,12 @@ struct LocalModelsView: View {
                         .font(.caption2).foregroundStyle(.secondary)
                 }
 
+                Section("iPhone A 系列芯片怎么选（GitHub 方案）") {
+                    Text("• llama.cpp：C/C++ 推理，Metal + ARM NEON 加速，官方有 XCFramework 和 OpenAI 兼容 server（llama-server）。GGUF 量化模型（Q4_K_M 等）可在 A 系列芯片跑。这是最通用的路。\n• Core ML：苹果原生，A 系列 Neural Engine 最快，但模型要转成 .mlmodelc，转换需在 Mac 上做。\n• MLX Swift：Apple 官方，主要面向 M 系列，iPhone 支持有限。\n\n本 App 不内置推理引擎（体积太大且需 Mac 编译），而是把「导入模型 + 指向推理服务」的框架搭好：你在 iPhone 或局域网上跑起服务，填好地址即可对接。能否跑、跑多快取决于模型大小与你的运行时——这部分由你决定。")
+                        .font(.caption2).foregroundStyle(.secondary)
+                }
                 Section("怎么用") {
-                    Text("1. 在手机上或局域网设备跑推理服务（llama.cpp server / Ollama / LocalAI），监听一个 HTTP 端口。\n2. 点模型右侧滑块，把服务地址填进去（例 http://192.168.1.5:8080/v1），model 名填服务里加载的模型名。\n3. 选中模型并打开开关，回聊天页发消息即可走本地服务。\n4. 若连不上，检查地址、端口、局域网权限和推理服务是否已启动。")
+                    Text("1. 在 iPhone/局域网跑 OpenAI 兼容推理服务（llama.cpp server / Ollama / LocalAI），监听 HTTP 端口。\n2. 点模型右侧滑块填服务地址（例 http://192.168.1.5:8080/v1）和 model 名。\n3. 选中模型、打开顶部开关，回聊天页发消息即走本地服务。\n4. 连不上就查地址、端口、局域网权限、服务是否已启动。")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }

@@ -48,7 +48,15 @@ json.dumps({'ok': True, 'result': result}, default=str)
                var t = String(input.text||'');
                return { ok: true, result: { chars: t.length, lines: t.split('\\n').length } };
                """,
-               parameters: ["type":"object","properties":["text":["type":"string"]],"required":["text"]])
+               parameters: ["type":"object","properties":["text":["type":"string"]],"required":["text"]]),
+        // 配置工具：AI 可直接帮用户查看/修改 App 设置（在 ChatViewModel 里原生处理）
+        Plugin(name: "app_config", desc: "读取或修改 App 设置。参数 action=get|set, key=设置项名, value=新值（JSON）。可改 baseURL/apiKey/model/reasoningEffort/systemPrompt/maxContext/useLocalModel 等。",
+               code: "return { ok: true, result: 'handled by app' };",
+               parameters: ["type":"object","properties":[
+                   "action":["type":"string","enum":["get","set","list"]],
+                   "key":["type":"string"],
+                   "value":["description":"任意 JSON 值"]
+               ],"required":["action"]])
     ]
 
     // 转成标准 function calling 的 tools 定义

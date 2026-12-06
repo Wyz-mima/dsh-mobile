@@ -6,10 +6,24 @@ struct SettingsView: View {
     @State private var showEndpoints = false
     @State private var showMemory = false
     @State private var showLocalModels = false
+    @State private var showApiProfiles = false
     var body: some View {
         NavigationStack {
             Form {
-                Section("连接") {
+                Section {
+                    Button {
+                        showApiProfiles = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "network").foregroundStyle(.blue)
+                            Text("API 配置（可添加多个）")
+                            Spacer()
+                            Text("\(vm.settings.apiProfiles.filter { $0.enabled }.count) 个").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section("连接（默认 API，可被上面选中的配置覆盖）") {
                     Picker("模式", selection: $vm.settings.useLocalBackend) {
                         Text("直连（独立）").tag(false)
                         Text("本地后端").tag(true)
@@ -22,10 +36,12 @@ struct SettingsView: View {
                     }
                 }
                 Section("思考与上下文") {
-                    Picker("思考强度", selection: $vm.settings.reasoningEffort) {
+                    Picker("默认思考强度", selection: $vm.settings.reasoningEffort) {
                         Text("关闭").tag("none"); Text("低").tag("low")
                         Text("中").tag("medium"); Text("高").tag("high")
                     }
+                    Text("每个 API 配置可单独设思考档位（支持任意字符串，适配不同模型）；选中 API 时以它自己的档位为准。")
+                        .font(.caption2).foregroundStyle(.secondary)
                     Stepper("上下文长度：\(vm.settings.maxContext)", value: $vm.settings.maxContext, in: 1...100)
                     Stepper("最大工具轮次：\(vm.settings.maxToolTurns)", value: $vm.settings.maxToolTurns, in: 1...20)
                 }
@@ -86,6 +102,7 @@ struct SettingsView: View {
             .sheet(isPresented: $showEndpoints) { EndpointsView().environmentObject(vm) }
             .sheet(isPresented: $showMemory) { MemoryView().environmentObject(vm) }
             .sheet(isPresented: $showLocalModels) { LocalModelsView().environmentObject(vm) }
+            .sheet(isPresented: $showApiProfiles) { ApiProfilesView().environmentObject(vm) }
         }
     }
 }

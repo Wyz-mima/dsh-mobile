@@ -211,6 +211,23 @@ struct CustomEndpoint: Identifiable, Codable, Hashable {
     }
 }
 
+// MARK: - 主对话 API 配置（可添加多个，切换使用）
+struct ApiProfile: Identifiable, Codable, Hashable {
+    let id: UUID
+    var name: String
+    var baseURL: String
+    var apiKey: String
+    var model: String
+    var effort: String       // 思考档位自定义值（不同模型档位不同，留空/none 表示不启用）
+    var enabled: Bool
+    init(id: UUID = UUID(), name: String = "", baseURL: String = "", apiKey: String = "",
+         model: String = "", effort: String = "none", enabled: Bool = true) {
+        self.id = id; self.name = name; self.baseURL = baseURL; self.apiKey = apiKey
+        self.model = model; self.effort = effort; self.enabled = enabled
+    }
+    var displayName: String { name.isEmpty ? (model.isEmpty ? "未命名 API" : model) : name }
+}
+
 // MARK: - 运行模式
 enum RunMode: String, Codable, CaseIterable, Identifiable {
     case standard = "标准"
@@ -249,12 +266,14 @@ struct AppSettings: Codable {
     var useLocalModel: Bool = false            // 用导入的本地大模型（走本地推理服务）
     var localModels: [LocalModel] = []         // 导入的本地模型
     var activeLocalModelID: UUID? = nil        // 当前选中的本地模型
+    var apiProfiles: [ApiProfile] = []         // 多个可切换的主 API 配置
+    var activeApiID: UUID? = nil               // 当前选中的主 API
 
     enum CodingKeys: String, CodingKey {
         case baseURL, apiKey, model, reasoningEffort, maxContext, maxToolTurns
         case systemPrompt, mode, agentEnabled, keepAlive, useLocalBackend
         case localBackendURL, endpoints, activeEndpointID, autoDetectMedia, streamQueue
-        case useLocalModel, localModels, activeLocalModelID
+        case useLocalModel, localModels, activeLocalModelID, apiProfiles, activeApiID
     }
     init() {}
     init(from decoder: Decoder) throws {
@@ -278,6 +297,8 @@ struct AppSettings: Codable {
         useLocalModel = (try? c.decode(Bool.self, forKey: .useLocalModel)) ?? false
         localModels = (try? c.decode([LocalModel].self, forKey: .localModels)) ?? []
         activeLocalModelID = (try? c.decode(UUID.self, forKey: .activeLocalModelID))
+        apiProfiles = (try? c.decode([ApiProfile].self, forKey: .apiProfiles)) ?? []
+        activeApiID = (try? c.decode(UUID.self, forKey: .activeApiID))
     }
 }
 

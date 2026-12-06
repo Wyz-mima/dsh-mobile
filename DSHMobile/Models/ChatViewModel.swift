@@ -156,7 +156,8 @@ final class ChatViewModel: ObservableObject {
 
         // 本地大模型优先级最高：导入的模型指向自己的推理服务
         let localModel = settings.useLocalModel ? settings.localModels.first(where: { $0.id == settings.activeLocalModelID }) : nil
-        let useCustom = activeChatEndpoint != nil && !settings.useLocalBackend && localModel == nil
+        let activeApi = settings.apiProfiles.first { $0.id == settings.activeApiID && $0.enabled }
+        let useCustom = activeChatEndpoint != nil && !settings.useLocalBackend && localModel == nil && activeApi == nil
         let base: String
         let key: String
         let model: String
@@ -166,10 +167,22 @@ final class ChatViewModel: ObservableObject {
             base = activeChatEndpoint!.baseURL; key = activeChatEndpoint!.apiKey; model = activeChatEndpoint!.model
         } else if settings.useLocalBackend {
             base = settings.localBackendURL; key = settings.apiKey; model = settings.model
+        } else if let api = activeApi {
+            base = api.baseURL; key = api.apiKey; model = api.model
         } else {
             base = settings.baseURL; key = settings.apiKey; model = settings.model
         }
-        let effort = (settings.useLocalBackend || useCustom || localModel != nil) ? nil : settings.reasoningEffort
+        // 思考档位：本地模型/自建后端/自定义端点不套档位；选中 API 用它自己的档位（不同模型档位不同）
+        let effort: String?
+        if let lm = localModel {
+            effort = nil
+        } else if let api = activeApi, api.effort.lowercased() != "none" && !api.effort.isEmpty {
+            effort = api.effort
+        } else if settings.useLocalBackend || useCustom {
+            effort = nil
+        } else {
+            effort = settings.reasoningEffort == "none" ? nil : settings.reasoningEffort
+        }
         let useCompatProtocol = localModel == nil   // 本地模型走标准 OpenAI /chat/completions，不走自建后端的 /api/chat
 
         let baseSystem = (settings.mode.systemHint + "\n" + settings.systemPrompt).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -209,6 +222,14 @@ final class ChatViewModel: ObservableObject {
                     let argStr = fn["arguments"] as? String ?? "{}"
                     let args = (try? JSONSerialization.jsonObject(with: Data(argStr.utf8)) as? [String: Any]) ?? [:]
                     updateAssistant { $0.traces.append(ToolTrace(type: "call", name: name, data: pretty(args))) }
+                    // 内置配置工具：AI 直接帮用户读改设置（存沙盒 UserDefaults）
+                    if name == "app_config" {
+                        let result = applyConfigAction(args)
+                        updateAssistant { $0.traces.append(ToolTrace(type: "result", name: name, data: pretty(result))) }
+                        assistantToolCalls.append(tc)
+                        msgs.append(["role": "tool", "tool_call_id": tc["id"] as? String ?? "", "content": pretty(result)])
+                        continue
+                    }
                     guard let plugin = pluginStore.plugins.first(where: { $0.name == name }) else {
                         updateAssistant { $0.traces.append(ToolTrace(type: "result", name: name, data: "{\"error\":\"插件不存在\"}")) }
                         continue
@@ -303,6 +324,69 @@ final class ChatViewModel: ObservableObject {
         block(&s.messages[idx])
         current = s
     }
+    // 内置配置工具：让 AI 在对话里直接帮用户读改 App 设置
+    private func applyConfigAction(_ args: [String: Any]) -> [String: Any] {
+        let action = args["action"] as? String ?? "list"
+        let keys = ["baseURL", "apiKey", "model", "reasoningEffort", "maxContext", "maxToolTurns",
+                    "systemPrompt", "mode", "agentEnabled", "keepAlive", "useLocalModel",
+                    "useLocalBackend", "localBackendURL", "autoDetectMedia", "streamQueue"]
+        func value(for k: String) -> Any {
+            switch k {
+            case "baseURL": return settings.baseURL
+            case "apiKey": return settings.apiKey
+            case "model": return settings.model
+            case "reasoningEffort": return settings.reasoningEffort
+            case "maxContext": return settings.maxContext
+            case "maxToolTurns": return settings.maxToolTurns
+            case "systemPrompt": return settings.systemPrompt
+            case "mode": return settings.mode.rawValue
+            case "agentEnabled": return settings.agentEnabled
+            case "keepAlive": return settings.keepAlive
+            case "useLocalModel": return settings.useLocalModel
+            case "useLocalBackend": return settings.useLocalBackend
+            case "localBackendURL": return settings.localBackendURL
+            case "autoDetectMedia": return settings.autoDetectMedia
+            case "streamQueue": return settings.streamQueue
+            default: return NSNull()
+            }
+        }
+        if action == "list" {
+            var d: [String: Any] = [:]
+            for k in keys { d[k] = value(for: k) }
+            d["apiProfiles"] = settings.apiProfiles.map { ["name": $0.displayName, "baseURL": $0.baseURL, "model": $0.model, "effort": $0.effort] }
+            return ["ok": true, "result": d]
+        }
+        guard let key = args["key"] as? String else { return ["ok": false, "error": "缺少 key"] }
+        if action == "get" {
+            return ["ok": true, "result": ["key": key, "value": value(for: key)]]
+        }
+        if action == "set" {
+            guard let v = args["value"] else { return ["ok": false, "error": "缺少 value"] }
+            switch key {
+            case "baseURL": if let s = v as? String { settings.baseURL = s } else { return ["ok": false, "error": "value 需为字符串"] }
+            case "apiKey": if let s = v as? String { settings.apiKey = s }
+            case "model": if let s = v as? String { settings.model = s }
+            case "reasoningEffort": if let s = v as? String { settings.reasoningEffort = s }
+            case "systemPrompt": if let s = v as? String { settings.systemPrompt = s }
+            case "localBackendURL": if let s = v as? String { settings.localBackendURL = s }
+            case "maxContext": if let n = v as? Int { settings.maxContext = n }
+            case "maxToolTurns": if let n = v as? Int { settings.maxToolTurns = n }
+            case "agentEnabled": if let b = v as? Bool { settings.agentEnabled = b }
+            case "keepAlive": if let b = v as? Bool { settings.keepAlive = b }
+            case "useLocalModel": if let b = v as? Bool { settings.useLocalModel = b }
+            case "useLocalBackend": if let b = v as? Bool { settings.useLocalBackend = b }
+            case "autoDetectMedia": if let b = v as? Bool { settings.autoDetectMedia = b }
+            case "streamQueue": if let b = v as? Bool { settings.streamQueue = b }
+            case "mode": if let s = v as? String, let m = RunMode(rawValue: s) { settings.mode = m }
+            default: return ["ok": false, "error": "不支持的 key：\(key)"]
+            }
+            saveCfg()
+            statusText = "AI 已更新配置：\(key)"
+            return ["ok": true, "result": ["key": key, "value": value(for: key)]]
+        }
+        return ["ok": false, "error": "未知 action"]
+    }
+
     private func pretty(_ obj: Any) -> String {
         guard let d = try? JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted]),
               let s = String(data: d, encoding: .utf8) else { return String(describing: obj) }
