@@ -6,6 +6,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-15          # 当前有效标签（macos-13/14 已退役，用它们会永远 queued）
@@ -21,6 +24,7 @@ jobs:
 
       - name: 编译（不签名，出 unsigned IPA）
         run: |
+          set +e
           xcodebuild -project DSHMobile.xcodeproj \
             -scheme DSHMobile \
             -configuration Release \
@@ -28,7 +32,22 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            clean archive -archivePath build/DSHMobile.xcarchive
+            clean archive -archivePath build/DSHMobile.xcarchive > build.log 2>&1
+          RC=$?
+          echo "xcodebuild exit: $RC"
+          if [ $RC -ne 0 ]; then
+            echo "===== BUILD FAILED - ERRORS ====="
+            grep -nE "error:|fatal error|invalid|cannot|unresolved|no such module|BUILD FAILED" build.log | head -80 || tail -80 build.log
+            # 把完整日志推到 ci-logs 分支，便于无日志下载权限时读取
+            git checkout -B ci-logs
+            cp build.log build-error.txt
+            git config user.name "CI"; git config user.email "ci@local"
+            git add -f build-error.txt
+            git commit -m "build log for $GITHUB_SHA" || true
+            git push -f origin ci-logs || true
+            exit $RC
+          fi
+          tail -5 build.log
 
       - name: 打包 IPA
         run: |
