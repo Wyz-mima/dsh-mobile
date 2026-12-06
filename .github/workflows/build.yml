@@ -37,8 +37,11 @@ jobs:
           echo "xcodebuild exit: $RC"
           if [ $RC -ne 0 ]; then
             echo "===== BUILD FAILED - ERRORS ====="
-            grep -nE "error:|fatal error|invalid|cannot|unresolved|no such module|BUILD FAILED" build.log | head -80 || tail -80 build.log
-            # 把完整日志推到 ci-logs 分支，便于无日志下载权限时读取
+            grep -nE "error:|fatal error|invalid|cannot|unresolved|no such module|BUILD FAILED" build.log | head -120 || tail -120 build.log
+            # 把错误行单独存一份，供 artifact 上传（日志下载端点常被代理拦）
+            { grep -nE "error:|fatal error|invalid|cannot|unresolved|no such module|BUILD FAILED" build.log | head -120 || tail -120 build.log; } > build-errors.txt
+            cp build.log build-full.log
+            # 同时尽力推 ci-logs 分支（双保险）
             git checkout -B ci-logs
             cp build.log build-error.txt
             git config user.name "CI"; git config user.email "ci@local"
@@ -48,6 +51,16 @@ jobs:
             exit $RC
           fi
           tail -5 build.log
+
+      - name: 上传编译错误日志（失败时）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-error-log
+          path: |
+            build-errors.txt
+            build-full.log
+          retention-days: 14
 
       - name: 打包 IPA
         run: |
