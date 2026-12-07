@@ -75,7 +75,15 @@ let package = Package(
                 "Services/DataPortabilityService.swift",
                 "Services/NetworkPrivacy.swift",
                 "Services/PrivacyDashboardView.swift",
-                "Services/PersonalizationTheme.swift"
+                "Services/PersonalizationTheme.swift",
+                "Services/MotionComponents.swift",
+                "Services/AgentPlanner.swift",
+                "Services/CodeWorkspaceCore.swift",
+                "Services/KnowledgeBoostCore.swift",
+                "Views/MotionShowcaseView.swift",
+                "Views/AgentPlanView.swift",
+                "Views/CodeWorkspaceView.swift",
+                "Views/KnowledgeEnhancementView.swift"
             ]
         )
     ]

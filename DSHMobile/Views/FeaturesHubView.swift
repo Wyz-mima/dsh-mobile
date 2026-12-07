@@ -14,6 +14,10 @@ struct FeaturesHubView: View {
     @State private var showSessionInsights = false
     @State private var showPrivacy = false
     @State private var showThemeEditor = false
+    @State private var showMotion = false
+    @State private var showAgentPlan = false
+    @State private var showCodeWorkspace = false
+    @State private var showKnowledgeBoost = false
 
     var body: some View {
         NavigationStack {
@@ -69,6 +73,25 @@ struct FeaturesHubView: View {
                            desc: "无痕会话、发送脱敏、加密备份、闲置锁屏") {
                         showPrivacy = true
                     }
+                    hubRow(icon: "sparkles", color: .purple, title: "交互动效",
+                           desc: "弹簧拖拽、视差头图、共享元素转场、触觉反馈") {
+                        showMotion = true
+                    }
+                }
+
+                Section("智能体与知识") {
+                    hubRow(icon: "list.bullet.clipboard", color: .teal, title: "Agent 计划模式",
+                           desc: "目标分解、步骤时间线、失败自我反思重试") {
+                        showAgentPlan = true
+                    }
+                    hubRow(icon: "books.vertical", color: .brown, title: "知识检索增强",
+                           desc: "BM25+向量混合检索、引用溯源、元数据管理") {
+                        showKnowledgeBoost = true
+                    }
+                    hubRow(icon: "folder.badge.gearshape", color: .gray, title: "代码工作区",
+                           desc: "导入代码树、语法高亮、统计与审查清单") {
+                        showCodeWorkspace = true
+                    }
                 }
             }
             .navigationTitle("新功能")
@@ -93,6 +116,10 @@ struct FeaturesHubView: View {
             }
             .sheet(isPresented: $showPrivacy) { PrivacyDashboardView() }
             .sheet(isPresented: $showThemeEditor) { CustomThemeEditorView() }
+            .sheet(isPresented: $showMotion) { MotionShowcaseView() }
+            .sheet(isPresented: $showAgentPlan) { AgentPlanView() }
+            .sheet(isPresented: $showCodeWorkspace) { CodeWorkspaceView() }
+            .sheet(isPresented: $showKnowledgeBoost) { KnowledgeEnhancementView() }
         }
     }
 
