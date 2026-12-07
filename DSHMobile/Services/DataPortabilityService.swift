@@ -44,12 +44,10 @@ enum DataPortabilityService {
         var out = text
         let pattern = #"("apiKey"\s*:\s*")[^"]*(")"#
         if let regex = try? NSRegularExpression(pattern: pattern) {
-            let ns = out as NSString
-            let matches = regex.matches(in: out, range: NSRange(location: 0, length: ns.length))
-            for match in matches.reversed() {
-                let replacement = ns.replacementString(for: match, in: ns as String, offset: 0, template: "$1[已隐藏]$2")
-                out = (out as NSString).replacingCharacters(in: match.range, with: replacement)
-            }
+            let mutable = NSMutableString(string: out)
+            regex.replaceMatches(in: mutable, options: [], range: NSRange(location: 0, length: mutable.length),
+                                 withTemplate: "$1[已隐藏]$2")
+            out = mutable as String
         }
         return SensitiveRedactor.redact(out, enabled: ["apikey"]).text
     }

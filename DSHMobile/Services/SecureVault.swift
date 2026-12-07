@@ -19,7 +19,8 @@ enum SecureVault {
             return SymmetricKey(data: raw)
         }
         let fresh = SymmetricKey(size: .bits256)
-        KeychainStore.set(fresh.rawRepresentation.base64EncodedString(), for: keyTag)
+        let rawData = fresh.withUnsafeBytes { Data($0) }
+        KeychainStore.set(rawData.base64EncodedString(), for: keyTag)
         return fresh
     }
 

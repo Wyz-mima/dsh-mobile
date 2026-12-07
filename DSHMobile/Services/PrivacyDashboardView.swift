@@ -66,12 +66,12 @@ struct PrivacyDashboardView: View {
                 Section("API Key 与加密备份") {
                     SecureField("备份密码（自行保管，丢失不可恢复）", text: $passphrase)
                     Button("迁移明文 Key 到钥匙串") {
-                        toast = "已迁移 \(SecureConfigStore.migratePlaintextKeys()) 项到钥匙串"
+                        toast = "已迁移 \(KeychainStore.migratePlaintextKeys()) 项到钥匙串"
                     }
                     Button("加密导出 API 配置") {
                         guard !passphrase.isEmpty else { toast = "请先填写备份密码"; return }
                         do {
-                            exportData = try SecureConfigStore.encryptedArchive(passphrase: passphrase)
+                            exportData = try KeychainStore.encryptedArchive(passphrase: passphrase)
                             showExport = true
                         } catch { toast = "导出失败：\(error.localizedDescription)" }
                     }
@@ -102,9 +102,9 @@ struct PrivacyDashboardView: View {
                 defer { url.stopAccessingSecurityScopedResource() }
                 guard let data = try? Data(contentsOf: url) else { return }
                 do {
-                    let archive = try SecureConfigStore.importEncrypted(data, passphrase: passphrase)
-                    let restored = SecureConfigStore.applyArchive(archive)
-                    SecureConfigStore.mergeArchiveIntoSettings(archive)
+                    let archive = try KeychainStore.importEncrypted(data, passphrase: passphrase)
+                    let restored = KeychainStore.applyArchive(archive)
+                    KeychainStore.mergeArchiveIntoSettings(archive)
                     toast = "导入 \(archive.entries.count) 项配置，恢复 \(restored) 个密钥（重启后生效）"
                 } catch {
                     toast = "导入失败：密码错误或文件损坏"

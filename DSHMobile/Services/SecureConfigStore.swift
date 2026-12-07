@@ -116,7 +116,7 @@ extension KeychainStore {
 
     static func encryptedExport(_ archive: ConfigArchive, passphrase: String) throws -> Data {
         let plain = try JSONEncoder().encode(archive)
-        let salt = SymmetricKey(size: .bits128).rawRepresentation
+        let salt = SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) }
         let key: SymmetricKey = HKDF<SHA256>.deriveKey(
             inputKeyMaterial: Data(passphrase.utf8),
             salt: salt,
