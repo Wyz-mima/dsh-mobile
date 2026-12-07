@@ -29,6 +29,19 @@
     <key>NSMicrophoneUsageDescription</key><string>语音输入需要麦克风权限</string>
     <!-- 拍照问 AI -->
     <key>NSCameraUsageDescription</key><string>拍照直接发给 AI 分析</string>
+    <!-- AI 原生工具：日历/提醒/通讯录 -->
+    <key>NSCalendarsUsageDescription</key><string>允许 AI 帮你创建和管理日历事件</string>
+    <key>NSRemindersUsageDescription</key><string>允许 AI 帮你创建提醒事项</string>
+    <key>NSContactsUsageDescription</key><string>允许 AI 查询联系人以完成你的指令</string>
+    <!-- 深链：dshmobile:// 从外部唤起 App -->
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key><string>com.dshmobile.app</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>dshmobile</string></array>
+        </dict>
+    </array>
     <!-- 能力放宽：允许用户接任意 http/https 端点（含自建服务、局域网） -->
     <key>NSAppTransportSecurity</key>
     <dict>

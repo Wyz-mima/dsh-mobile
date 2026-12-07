@@ -18,6 +18,12 @@ struct FeaturesHubView: View {
     @State private var showAgentPlan = false
     @State private var showCodeWorkspace = false
     @State private var showKnowledgeBoost = false
+    @State private var showNativeTools = false
+    @State private var showImageEdit = false
+    @State private var showMediaAsync = false
+    @State private var showRules = false
+    @State private var showMCP = false
+    @State private var showEcosystem = false
 
     var body: some View {
         NavigationStack {
@@ -92,6 +98,33 @@ struct FeaturesHubView: View {
                            desc: "导入代码树、语法高亮、统计与审查清单") {
                         showCodeWorkspace = true
                     }
+                    hubRow(icon: "plug.and.cable", color: .mint, title: "MCP 工具服务器",
+                           desc: "连接 MCP 服务、发现工具、测试调用") {
+                        showMCP = true
+                    }
+                    hubRow(icon: "gearshape.2", color: .indigo, title: "自动化规则",
+                           desc: "关键词/时间触发，自动切换角色与前缀") {
+                        showRules = true
+                    }
+                }
+
+                Section("系统能力") {
+                    hubRow(icon: "hammer.fill", color: .orange, title: "AI 原生工具",
+                           desc: "日历/提醒/剪贴板/通知/通讯录/语音播报") {
+                        showNativeTools = true
+                    }
+                    hubRow(icon: "photo.on.rectangle.angled", color: .pink, title: "图片编辑器",
+                           desc: "裁剪、调色、8 款滤镜、前后对比、导出") {
+                        showImageEdit = true
+                    }
+                    hubRow(icon: "waveform.and.mic", color: .red, title: "语音转写",
+                           desc: "实时语音识别、时间戳分段、导出文本") {
+                        showMediaAsync = true
+                    }
+                    hubRow(icon: "app.badge.checkmark", color: .blue, title: "苹果生态",
+                           desc: "聚焦搜索索引、会话导出分享、深链唤起") {
+                        showEcosystem = true
+                    }
                 }
             }
             .navigationTitle("新功能")
@@ -120,6 +153,12 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showAgentPlan) { AgentPlanView() }
             .sheet(isPresented: $showCodeWorkspace) { CodeWorkspaceView() }
             .sheet(isPresented: $showKnowledgeBoost) { KnowledgeEnhancementView() }
+            .sheet(isPresented: $showNativeTools) { NativeToolsView() }
+            .sheet(isPresented: $showImageEdit) { ImageEditView() }
+            .sheet(isPresented: $showMediaAsync) { TranscriptionView() }
+            .sheet(isPresented: $showRules) { RulesView() }
+            .sheet(isPresented: $showMCP) { MCPServersView() }
+            .sheet(isPresented: $showEcosystem) { AppleEcosystemHubView() }
         }
     }
 

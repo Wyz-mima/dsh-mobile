@@ -83,7 +83,18 @@ let package = Package(
                 "Views/MotionShowcaseView.swift",
                 "Views/AgentPlanView.swift",
                 "Views/CodeWorkspaceView.swift",
-                "Views/KnowledgeEnhancementView.swift"
+                "Views/KnowledgeEnhancementView.swift",
+                "Services/NativeToolsService.swift",
+                "Services/TranscriptionFeature.swift",
+                "Services/VideoJobFeature.swift",
+                "Services/AutomationRules.swift",
+                "Services/MCPClient.swift",
+                "Services/AppleEcosystemCore.swift",
+                "Views/NativeToolsView.swift",
+                "Views/ImageEditView.swift",
+                "Views/RulesView.swift",
+                "Views/MCPServersView.swift",
+                "Views/AppleEcosystemViews.swift"
             ]
         )
     ]
