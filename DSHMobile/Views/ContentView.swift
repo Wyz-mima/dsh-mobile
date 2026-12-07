@@ -265,7 +265,7 @@ struct ContentView: View {
                 }
             }
         }
-        .sheet(isPresented: $showFeaturesHub) { FeaturesHubView() }
+        .sheet(isPresented: $showFeaturesHub) { FeaturesHubView().environmentObject(vm) }
         .sheet(isPresented: $showSettings) { SettingsView().environmentObject(vm) }
         .sheet(isPresented: $showPlugins) { PluginsView().environmentObject(vm) }
         .sheet(isPresented: $showSandbox) { SandboxView() }

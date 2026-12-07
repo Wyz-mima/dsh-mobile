@@ -4,10 +4,14 @@ import SwiftUI
 // 把本轮新增的独立功能集中到一个入口，避免分散改动主界面。
 struct FeaturesHubView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var vm: ChatViewModel
     @State private var showQuickPhrases = false
     @State private var showPersonas = false
     @State private var showProfile = false
     @State private var showSnippets = false
+    @State private var showUsageCharts = false
+    @State private var showCodePlayground = false
+    @State private var showSessionInsights = false
 
     var body: some View {
         NavigationStack {
@@ -37,6 +41,21 @@ struct FeaturesHubView: View {
                            desc: "收藏常用代码，搜索与快速插入") {
                         showSnippets = true
                     }
+                    hubRow(icon: "terminal", color: .purple, title: "代码游乐场",
+                           desc: "编辑并运行 JS/Python 代码，语法高亮预览") {
+                        showCodePlayground = true
+                    }
+                }
+
+                Section("数据统计") {
+                    hubRow(icon: "chart.line.uptrend.xyaxis", color: .green, title: "用量图表",
+                           desc: "Token 消耗/费用趋势、按模型分布（Swift Charts）") {
+                        showUsageCharts = true
+                    }
+                    hubRow(icon: "chart.bar.xaxis", color: .pink, title: "会话分析",
+                           desc: "会话概览、活跃度热力图、高频词 Top 10") {
+                        showSessionInsights = true
+                    }
                 }
             }
             .navigationTitle("新功能")
@@ -53,6 +72,11 @@ struct FeaturesHubView: View {
                 CodeSnippetLibraryView { _ in
                     // 片段库在此中心仅作浏览/编辑；填入输入框的快捷路径在主界面快捷栏提供。
                 }
+            }
+            .sheet(isPresented: $showCodePlayground) { CodePlaygroundView() }
+            .sheet(isPresented: $showUsageCharts) { UsageChartsView() }
+            .sheet(isPresented: $showSessionInsights) {
+                SessionInsightsView(sessions: vm.sessions)
             }
         }
     }

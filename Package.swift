@@ -59,6 +59,12 @@ let package = Package(
                 "Views/LiquidGlassViews.swift",
                 "Views/SessionInsightsView.swift",
                 "Views/FeaturesHubView.swift",
+                "Views/UsageChartsView.swift",
+                "Views/UsageChartsFallbackView.swift",
+                "Views/MarkdownTableChartView.swift",
+                "Views/CodeBlockKit.swift",
+                "Views/MarkdownRichText.swift",
+                "Views/CodePlayground.swift",
                 "Services/UsageHistoryService.swift",
                 "Services/UsageChartData.swift"
             ]
