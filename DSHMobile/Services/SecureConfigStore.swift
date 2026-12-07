@@ -118,7 +118,7 @@ extension KeychainStore {
         let plain = try JSONEncoder().encode(archive)
         let salt = SymmetricKey(size: .bits128).withUnsafeBytes { Data($0) }
         let key: SymmetricKey = HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: Data(passphrase.utf8),
+            inputKeyMaterial: SymmetricKey(data: Data(passphrase.utf8)),
             salt: salt,
             info: info,
             outputByteCount: 32
@@ -140,7 +140,7 @@ extension KeychainStore {
         let salt = data.subdata(in: magic.utf8.count..<headLength)
         let combined = data.subdata(in: headLength..<data.count)
         let key: SymmetricKey = HKDF<SHA256>.deriveKey(
-            inputKeyMaterial: Data(passphrase.utf8),
+            inputKeyMaterial: SymmetricKey(data: Data(passphrase.utf8)),
             salt: salt,
             info: info,
             outputByteCount: 32
