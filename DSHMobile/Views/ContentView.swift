@@ -19,6 +19,8 @@ struct ContentView: View {
     @State private var scrollProxy: ScrollViewProxy? = nil
     @State private var showScrollToBottom = false
     @State private var copiedToast = ""
+    // 本轮新增：功能聚合中心 + 快捷短语栏
+    @State private var showFeaturesHub = false
 
     var body: some View {
         NavigationStack {
@@ -152,6 +154,12 @@ struct ContentView: View {
                         }.padding(.horizontal, 12).padding(.bottom, 4)
                     }
 
+                    // 快捷短语栏（本轮新增，点击填入输入框而不自动发送）
+                    QuickPhraseBar { text in
+                        input = text
+                        inputFocused = true
+                    }
+
                     // 输入区：固定在底部；TextEditor 不自动聚焦（进页面不弹键盘）
                     HStack(alignment: .bottom, spacing: 8) {
                         // 附件按钮：从"文件"App 选图片或任意文件，可多选
@@ -244,6 +252,7 @@ struct ContentView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     HStack(spacing: 4) {
+                        Button { showFeaturesHub = true } label: { Image(systemName: "square.grid.2x2") }
                         Button { showEndpoints = true } label: { Image(systemName: "sparkles") }
                         Button { showPlugins = true } label: { Image(systemName: "puzzlepiece.extension") }
                         Button { showSandbox = true } label: { Image(systemName: "terminal") }
@@ -256,6 +265,7 @@ struct ContentView: View {
                 }
             }
         }
+        .sheet(isPresented: $showFeaturesHub) { FeaturesHubView() }
         .sheet(isPresented: $showSettings) { SettingsView().environmentObject(vm) }
         .sheet(isPresented: $showPlugins) { PluginsView().environmentObject(vm) }
         .sheet(isPresented: $showSandbox) { SandboxView() }

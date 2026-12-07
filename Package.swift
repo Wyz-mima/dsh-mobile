@@ -49,7 +49,18 @@ let package = Package(
                 "Views/EndpointsView.swift",
                 "Views/LocalModelsView.swift",
                 "Views/ApiProfilesView.swift",
-                "Views/WasmBrowserView.swift"
+                "Views/WasmBrowserView.swift",
+                "Views/QuickPhrases.swift",
+                "Views/PersonaLibrary.swift",
+                "Views/UserProfile.swift",
+                "Views/CodeSnippetLibrary.swift",
+                "Views/CodeDiffView.swift",
+                "Views/CodeActions.swift",
+                "Views/LiquidGlassViews.swift",
+                "Views/SessionInsightsView.swift",
+                "Views/FeaturesHubView.swift",
+                "Services/UsageHistoryService.swift",
+                "Services/UsageChartData.swift"
             ]
         )
     ]
