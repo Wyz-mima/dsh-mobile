@@ -12,6 +12,8 @@ struct FeaturesHubView: View {
     @State private var showUsageCharts = false
     @State private var showCodePlayground = false
     @State private var showSessionInsights = false
+    @State private var showPrivacy = false
+    @State private var showThemeEditor = false
 
     var body: some View {
         NavigationStack {
@@ -57,6 +59,17 @@ struct FeaturesHubView: View {
                         showSessionInsights = true
                     }
                 }
+
+                Section("外观与隐私") {
+                    hubRow(icon: "paintbrush", color: .cyan, title: "自定义主题",
+                           desc: "自选渐变与强调色，导入导出主题 JSON") {
+                        showThemeEditor = true
+                    }
+                    hubRow(icon: "hand.raised.fingers.spread", color: .red, title: "隐私中心",
+                           desc: "无痕会话、发送脱敏、加密备份、闲置锁屏") {
+                        showPrivacy = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -78,6 +91,8 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showSessionInsights) {
                 SessionInsightsView(sessions: vm.sessions)
             }
+            .sheet(isPresented: $showPrivacy) { PrivacyDashboardView() }
+            .sheet(isPresented: $showThemeEditor) { CustomThemeEditorView() }
         }
     }
 

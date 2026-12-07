@@ -66,7 +66,16 @@ let package = Package(
                 "Views/MarkdownRichText.swift",
                 "Views/CodePlayground.swift",
                 "Services/UsageHistoryService.swift",
-                "Services/UsageChartData.swift"
+                "Services/UsageChartData.swift",
+                "Services/IncognitoService.swift",
+                "Services/SensitiveRedactor.swift",
+                "Services/SecureVault.swift",
+                "Services/SecureConfigStore.swift",
+                "Services/AutoLockEnhancement.swift",
+                "Services/DataPortabilityService.swift",
+                "Services/NetworkPrivacy.swift",
+                "Services/PrivacyDashboardView.swift",
+                "Services/PersonalizationTheme.swift"
             ]
         )
     ]
