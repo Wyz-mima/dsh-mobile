@@ -8,7 +8,7 @@ struct QuickPhrase: Identifiable, Codable, Hashable {
     var text: String        // 点击后填入输入框的完整内容
     var icon: String        // SF Symbol 名
 
-    init(id: UUID = UUID(), title: String = "新短语", text: String = "", icon: String = "text.bubble") {
+    init(id: UUID = UUID(), title: String = "新短语", icon: String = "text.bubble", text: String = "") {
         self.id = id
         self.title = title.isEmpty ? "新短语" : title
         self.text = text

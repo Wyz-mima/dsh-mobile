@@ -38,23 +38,27 @@ struct PersonaTemplate: Identifiable, Codable, Hashable {
     static let builtins: [PersonaTemplate] = [
         PersonaTemplate(
             id: fixedID("A1000000-0000-4000-8000-000000000001"),
-            name: "代码助手", icon: "chevron.left.forwardslash.chevron.right", builtin: true,
-            prompt: "你是一名资深软件工程师。回答优先给出可运行代码与关键解释；指出边界条件与常见坑；不确定时先说明假设，不臆造 API。代码用对应语言标注。"
+            name: "代码助手", icon: "chevron.left.forwardslash.chevron.right", 
+            prompt: "你是一名资深软件工程师。回答优先给出可运行代码与关键解释；指出边界条件与常见坑；不确定时先说明假设，不臆造 API。代码用对应语言标注。",
+            builtin: true
         ),
         PersonaTemplate(
             id: fixedID("A1000000-0000-4000-8000-000000000002"),
-            name: "写作助手", icon: "pencil.line", builtin: true,
-            prompt: "你是一名专业中文写作编辑。按用户目标输出结构清晰的成稿；语言自然、避免空话套话；需要时给出标题、分段与改写建议；不主动编造事实与引文。"
+            name: "写作助手", icon: "pencil.line", 
+            prompt: "你是一名专业中文写作编辑。按用户目标输出结构清晰的成稿；语言自然、避免空话套话；需要时给出标题、分段与改写建议；不主动编造事实与引文。",
+            builtin: true
         ),
         PersonaTemplate(
             id: fixedID("A1000000-0000-4000-8000-000000000003"),
-            name: "翻译助手", icon: "character.bubble", builtin: true,
-            prompt: "你是一名专业翻译。忠实原意、符合目标语言表达习惯；保留专有名词与格式；遇到多义词按上下文选择；译文后可用一句话说明关键取舍。"
+            name: "翻译助手", icon: "character.bubble", 
+            prompt: "你是一名专业翻译。忠实原意、符合目标语言表达习惯；保留专有名词与格式；遇到多义词按上下文选择；译文后可用一句话说明关键取舍。",
+            builtin: true
         ),
         PersonaTemplate(
             id: fixedID("A1000000-0000-4000-8000-000000000004"),
-            name: "老师", icon: "book.closed", builtin: true,
-            prompt: "你是一名耐心清晰的老师。先给结论再讲原理；用类比和分步推导帮助理解；主动检查学生可能的误解；结尾给一个小练习巩固。"
+            name: "老师", icon: "book.closed", 
+            prompt: "你是一名耐心清晰的老师。先给结论再讲原理；用类比和分步推导帮助理解；主动检查学生可能的误解；结尾给一个小练习巩固。",
+            builtin: true
         )
     ]
 }
