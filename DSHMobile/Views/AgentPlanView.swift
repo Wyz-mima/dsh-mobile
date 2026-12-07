@@ -281,7 +281,8 @@ struct AgentPlanView: View {
             if !isLast {
                 Rectangle()
                     .fill(Color.secondary.opacity(0.25))
-                    .frame(width: 2, maxHeight: .infinity)
+                    .frame(width: 2)
+                    .frame(maxHeight: .infinity)
             }
         }
         .frame(width: 22)
