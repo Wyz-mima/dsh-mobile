@@ -123,7 +123,7 @@ enum MarkdownParser {
                 paintClear(NSRange(location: NSMaxRange(bold), length: 2), in: mas)
             } else if code.length > 0 {
                 let mono = UIFont(name: "Menlo", size: 14)
-                    ?? UIFont.systemFont(ofSize: 14, design: .monospaced)
+                    ?? UIFont.monospacedSystemFont(ofSize: 14, weight: .regular)
                 mas.addAttribute(.font, value: mono, range: code)
                 mas.addAttribute(.foregroundColor, value: UIColor.systemOrange, range: code)
                 paintClear(NSRange(location: m.range.location, length: 1), in: mas)
