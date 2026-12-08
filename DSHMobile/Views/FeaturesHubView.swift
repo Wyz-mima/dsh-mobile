@@ -249,7 +249,7 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showEndpointHealth) { EndpointHealthView() }
             .sheet(isPresented: $showWidgetStudio) { WidgetStudioView() }
             .sheet(isPresented: $showCodeNavigator) { CodeNavigatorView() }
-            .sheet(isPresented: $showCommandPalette) { CommandPaletteView(sessions: vm.sessions.map { CmdPaletteSession(id: $0.id.uuidString, title: $0.title, updatedAt: "") }) }
+            .sheet(isPresented: $showCommandPalette) { CommandPaletteView(sessions: vm.sessions.map { CmdPaletteSession(id: $0.id.uuidString, title: $0.title, updatedAt: "") }, onCommand: { _ in }) }
             .sheet(isPresented: $showFocusTimer) { FocusTimerView() }
             .sheet(isPresented: $showPromptLab) { PromptLabView() }
         }
