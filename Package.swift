@@ -115,7 +115,17 @@ let package = Package(
                 "Services/DataGovernanceService.swift",
                 "Views/DataGovernanceView.swift",
                 "Services/EndpointHealthService.swift",
-                "Views/EndpointHealthView.swift"
+                "Views/EndpointHealthView.swift",
+                "Services/WidgetStudioCore.swift",
+                "Views/WidgetStudioView.swift",
+                "Services/CodeNavigatorCore.swift",
+                "Views/CodeNavigatorView.swift",
+                "Services/CmdPaletteCatalog.swift",
+                "Views/CommandPaletteView.swift",
+                "Services/FocusTimerStore.swift",
+                "Views/FocusTimerView.swift",
+                "Services/PromptLabCore.swift",
+                "Views/PromptLabView.swift"
             ]
         )
     ]

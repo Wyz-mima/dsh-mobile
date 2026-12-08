@@ -34,6 +34,11 @@ struct FeaturesHubView: View {
     @State private var showKnowledgeGraph = false
     @State private var showDataGovernance = false
     @State private var showEndpointHealth = false
+    @State private var showWidgetStudio = false
+    @State private var showCodeNavigator = false
+    @State private var showCommandPalette = false
+    @State private var showFocusTimer = false
+    @State private var showPromptLab = false
 
     var body: some View {
         NavigationStack {
@@ -176,6 +181,29 @@ struct FeaturesHubView: View {
                         showEcosystem = true
                     }
                 }
+
+                Section("效率工具") {
+                    hubRow(icon: "rectangle.on.rectangle", color: .cyan, title: "小组件设计器",
+                           desc: "仿真桌面/锁屏小组件，配置主题配色与内容，导出配置 JSON") {
+                        showWidgetStudio = true
+                    }
+                    hubRow(icon: "doc.text.magnifyingglass", color: .indigo, title: "代码导航",
+                           desc: "提取代码符号大纲、搜索跳转、引用统计与复杂度分析") {
+                        showCodeNavigator = true
+                    }
+                    hubRow(icon: "command", color: .purple, title: "命令面板",
+                           desc: "Cmd+K 风格全局搜索，快速跳转功能/会话与快捷操作") {
+                        showCommandPalette = true
+                    }
+                    hubRow(icon: "timer", color: .orange, title: "专注番茄钟",
+                           desc: "可调节专注/休息循环、统计今日时长、标签与历史记录") {
+                        showFocusTimer = true
+                    }
+                    hubRow(icon: "flask", color: .pink, title: "Prompt 实验室",
+                           desc: "模板变量填充、A/B 版本对比、评分与历史记录") {
+                        showPromptLab = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -219,6 +247,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showKnowledgeGraph) { KnowledgeGraphView() }
             .sheet(isPresented: $showDataGovernance) { DataGovernanceView() }
             .sheet(isPresented: $showEndpointHealth) { EndpointHealthView() }
+            .sheet(isPresented: $showWidgetStudio) { WidgetStudioView() }
+            .sheet(isPresented: $showCodeNavigator) { CodeNavigatorView() }
+            .sheet(isPresented: $showCommandPalette) { CommandPaletteView(sessions: vm.sessions.map { CmdPaletteSession(id: $0.id.uuidString, title: $0.title, updatedAt: "") }) }
+            .sheet(isPresented: $showFocusTimer) { FocusTimerView() }
+            .sheet(isPresented: $showPromptLab) { PromptLabView() }
         }
     }
 
