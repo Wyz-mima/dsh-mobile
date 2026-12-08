@@ -14,7 +14,8 @@ struct TranslationWorkbenchView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showTerms = false
     @State private var showMemory = false
-    @State private var exportDocument: TransWorkExportDocument?
+    @State private var exportDocument = TransWorkExportDocument(text: "")
+    @State private var showExport = false
 
     /// 注入 AI 翻译闭包；默认使用内置本地示例译文，保证自包含。
     init(translator: @escaping @Sendable (String, String) async -> String = { source, target in
@@ -44,7 +45,8 @@ struct TranslationWorkbenchView: View {
             }
             .sheet(isPresented: $showTerms) { TransWorkTermsView(store: store) }
             .sheet(isPresented: $showMemory) { TransWorkMemoryView(store: store) }
-            .fileExporter(item: $exportDocument,
+            .fileExporter(isPresented: $showExport,
+                          document: exportDocument,
                           contentType: .plainText,
                           defaultFilename: "译文.txt") { _ in }
         }
@@ -125,6 +127,7 @@ struct TranslationWorkbenchView: View {
                 if !store.outputText.isEmpty {
                     Button {
                         exportDocument = TransWorkExportDocument(text: exportPayload)
+                        showExport = true
                     } label: {
                         Label("导出", systemImage: "square.and.arrow.up").font(.caption)
                     }

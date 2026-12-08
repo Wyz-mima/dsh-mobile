@@ -99,9 +99,8 @@ final class HealthInsightsService {
         if let heart = HKQuantityType.quantityType(forIdentifier: .heartRate) {
             readTypes.insert(heart)
         }
-        if let sleep = HKCategoryType(.sleepAnalysis) {
-            readTypes.insert(sleep)
-        }
+        let sleep = HKCategoryType(.sleepAnalysis)
+        readTypes.insert(sleep)
         guard !readTypes.isEmpty else { return .failure(.unsupported) }
 
         return await withCheckedContinuation { continuation in
@@ -200,9 +199,7 @@ final class HealthInsightsService {
     // MARK: 近 7 天睡眠时长（小时，归到醒来当天）
 
     func fetchDailySleepHours() async -> HealthInsResult<[HealthInsDayPoint]> {
-        guard let type = HKCategoryType(.sleepAnalysis) else {
-            return .failure(.unsupported)
-        }
+        let type = HKCategoryType(.sleepAnalysis)
         let range = lastSevenDays()
         let predicate = HKQuery.predicateForSamples(
             withStart: range.start,
