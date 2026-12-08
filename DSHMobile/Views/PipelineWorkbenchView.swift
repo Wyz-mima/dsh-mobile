@@ -457,7 +457,7 @@ private struct PipelineRunView: View {
             return
         }
         guard pipeline.validationErrors.isEmpty else {
-            parseError = pipeline.validationErrors.first
+            parseError = pipeline.validationErrors.first ?? "流水线校验未通过"
             return
         }
         Task { await store.run(pipeline: pipeline, input: dict) }
@@ -617,7 +617,7 @@ private struct PipelineImportView: View {
             return
         }
         guard pipeline.validationErrors.isEmpty else {
-            message = pipeline.validationErrors.first
+            message = pipeline.validationErrors.first ?? "流水线校验未通过"
             return
         }
         store.upsert(pipeline)
