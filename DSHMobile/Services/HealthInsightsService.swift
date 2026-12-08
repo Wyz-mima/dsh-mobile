@@ -62,7 +62,7 @@ struct HealthInsSummary: Sendable {
     var heartRateAverage: Double {
         let valid = heartRate.filter { $0.value > 0 }
         guard !valid.isEmpty else { return 0 }
-        return valid.reduce(0, +) / Double(valid.count)
+        return valid.reduce(0) { $0 + $1.value } / Double(valid.count)
     }
 
     var sleepLastNight: Double {
@@ -99,7 +99,7 @@ final class HealthInsightsService {
         if let heart = HKQuantityType.quantityType(forIdentifier: .heartRate) {
             readTypes.insert(heart)
         }
-        if let sleep = HKCategoryType(forIdentifier: .sleepAnalysis) {
+        if let sleep = HKCategoryType(.sleepAnalysis) {
             readTypes.insert(sleep)
         }
         guard !readTypes.isEmpty else { return .failure(.unsupported) }
@@ -200,7 +200,7 @@ final class HealthInsightsService {
     // MARK: 近 7 天睡眠时长（小时，归到醒来当天）
 
     func fetchDailySleepHours() async -> HealthInsResult<[HealthInsDayPoint]> {
-        guard let type = HKCategoryType(forIdentifier: .sleepAnalysis) else {
+        guard let type = HKCategoryType(.sleepAnalysis) else {
             return .failure(.unsupported)
         }
         let range = lastSevenDays()
