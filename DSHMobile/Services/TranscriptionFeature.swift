@@ -390,12 +390,11 @@ struct TranscriptionView: View {
             .onDisappear { transcriber.cancelAll() }
             .fileImporter(isPresented: $showImporter, allowedContentTypes: [UTType.audio]) { result in
                 switch result {
-                case .success(let urls):
-                    if let url = urls.first {
-                        fileName = url.lastPathComponent
-                        Task { @MainActor in
-                            transcriber.transcribeFile(url: url)
-                        }
+                case .success(let pickedURL):
+                    let url = pickedURL
+                    fileName = url.lastPathComponent
+                    Task { @MainActor in
+                        transcriber.transcribeFile(url: url)
                     }
                 case .failure(let error):
                     Task { @MainActor in

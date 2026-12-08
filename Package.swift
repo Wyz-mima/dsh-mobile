@@ -94,7 +94,17 @@ let package = Package(
                 "Views/ImageEditView.swift",
                 "Views/RulesView.swift",
                 "Views/MCPServersView.swift",
-                "Views/AppleEcosystemViews.swift"
+                "Views/AppleEcosystemViews.swift",
+                "Views/FluidGlassMotionKit.swift",
+                "Views/FluidGlassMotionLabView.swift",
+                "Views/BudgetRingCore.swift",
+                "Views/BudgetRingView.swift",
+                "Views/DeveloperToolboxCore.swift",
+                "Views/DeveloperToolboxView.swift",
+                "Services/AudioScopeFeature.swift",
+                "Views/AudioScopeView.swift",
+                "Services/HabitLearningEngine.swift",
+                "Views/HabitInsightsView.swift"
             ]
         )
     ]

@@ -1,5 +1,22 @@
 import Foundation
 
+/// MCP 服务器连通性探测结果，供 UI「测试连接」展示。
+struct MCPProbeResult: Identifiable, Hashable {
+    let id: UUID
+    let ok: Bool
+    let latencyMS: Int
+    let toolCount: Int
+    let message: String
+
+    init(id: UUID = UUID(), ok: Bool, latencyMS: Int, toolCount: Int, message: String) {
+        self.id = id
+        self.ok = ok
+        self.latencyMS = latencyMS
+        self.toolCount = toolCount
+        self.message = message
+    }
+}
+
 // ============================================================================
 // MCP 客户端（Codable 模型驱动版）
 // 纯 Foundation 实现：JSON-RPC 2.0 over HTTP，支持自定义 Base URL + Bearer token。

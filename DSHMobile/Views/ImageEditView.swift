@@ -235,7 +235,7 @@ final class ImageEditModel: ObservableObject {
     private func applyTint(_ image: CIImage, p: ImageEditParameters) -> CIImage {
         guard p.redBias != 0 || p.greenBias != 0 || p.blueBias != 0 else { return image }
         return filter("CIColorMatrix", input: image, params: [
-            kCIInputBiasVectorKey: CIVector(x: p.redBias, y: p.greenBias, z: p.blueBias, w: 0)
+            "inputBiasVector": CIVector(x: p.redBias, y: p.greenBias, z: p.blueBias, w: 0)
         ]) ?? image
     }
 

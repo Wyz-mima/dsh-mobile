@@ -24,6 +24,11 @@ struct FeaturesHubView: View {
     @State private var showRules = false
     @State private var showMCP = false
     @State private var showEcosystem = false
+    @State private var showFluidMotion = false
+    @State private var showBudgetRing = false
+    @State private var showDevToolbox = false
+    @State private var showAudioScope = false
+    @State private var showHabits = false
 
     var body: some View {
         NavigationStack {
@@ -49,6 +54,10 @@ struct FeaturesHubView: View {
                 }
 
                 Section("编程助手") {
+                    hubRow(icon: "wrench.and.screwdriver", color: .teal, title: "开发者工具箱",
+                           desc: "JSON 美化校验、正则高亮替换、Base64、时间戳互转") {
+                        showDevToolbox = true
+                    }
                     hubRow(icon: "code", color: .blue, title: "代码片段库",
                            desc: "收藏常用代码，搜索与快速插入") {
                         showSnippets = true
@@ -60,6 +69,10 @@ struct FeaturesHubView: View {
                 }
 
                 Section("数据统计") {
+                    hubRow(icon: "chart.bar.doc.horizontal", color: .mint, title: "预算环形仪表",
+                           desc: "同心多环展示今日/会话费用与请求强度，按模型堆叠") {
+                        showBudgetRing = true
+                    }
                     hubRow(icon: "chart.line.uptrend.xyaxis", color: .green, title: "用量图表",
                            desc: "Token 消耗/费用趋势、按模型分布（Swift Charts）") {
                         showUsageCharts = true
@@ -71,6 +84,10 @@ struct FeaturesHubView: View {
                 }
 
                 Section("外观与隐私") {
+                    hubRow(icon: "drop.rectangle", color: .cyan, title: "流体玻璃动效",
+                           desc: "流体气泡、折叠卡片、物理开关、打字机粒子、侧滑抽屉") {
+                        showFluidMotion = true
+                    }
                     hubRow(icon: "paintbrush", color: .cyan, title: "自定义主题",
                            desc: "自选渐变与强调色，导入导出主题 JSON") {
                         showThemeEditor = true
@@ -109,6 +126,14 @@ struct FeaturesHubView: View {
                 }
 
                 Section("系统能力") {
+                    hubRow(icon: "waveform", color: .purple, title: "实时音频示波器",
+                           desc: "麦克风采集，频谱/波形 Canvas 自绘，冻结帧对比") {
+                        showAudioScope = true
+                    }
+                    hubRow(icon: "brain", color: .indigo, title: "习惯学习",
+                           desc: "本地增量学习常用主题与时段，生成个性化场景推荐") {
+                        showHabits = true
+                    }
                     hubRow(icon: "hammer.fill", color: .orange, title: "AI 原生工具",
                            desc: "日历/提醒/剪贴板/通知/通讯录/语音播报") {
                         showNativeTools = true
@@ -159,6 +184,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showRules) { RulesView() }
             .sheet(isPresented: $showMCP) { MCPServersView() }
             .sheet(isPresented: $showEcosystem) { AppleEcosystemHubView() }
+            .sheet(isPresented: $showFluidMotion) { FluidGlassMotionLabView() }
+            .sheet(isPresented: $showBudgetRing) { BudgetRingDashboardView() }
+            .sheet(isPresented: $showDevToolbox) { DeveloperToolboxView() }
+            .sheet(isPresented: $showAudioScope) { AudioScopeView() }
+            .sheet(isPresented: $showHabits) { HabitInsightsView(sessions: vm.sessions) }
         }
     }
 

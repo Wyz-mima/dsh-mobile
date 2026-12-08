@@ -256,7 +256,7 @@ private enum NativeToolCatalog {
             ]),
             requiredParameters: []
         ) { args in
-            NativeToolsService.shared.clipboard(args)
+            await NativeToolsService.shared.clipboard(args)
         })
 
         list.append(NativeTool(
@@ -327,7 +327,7 @@ private enum NativeToolCatalog {
             ]),
             requiredParameters: []
         ) { args in
-            NativeToolsService.shared.speak(args)
+            await NativeToolsService.shared.speak(args)
         })
 
         return list
@@ -513,9 +513,12 @@ final class NativeToolsService: ObservableObject {
     }
 
     private static func notificationAuthorization() async -> UNAuthorizationStatus {
-        await withCheckedContinuation { (cont: CheckedContinuation<UNAuthorizationStatus, Never>) in
-            UNUserNotificationCenter.current().notificationSettings { settings in
-                dshOnMain { cont.resume(returning: settings.authorizationStatus) }
+        let center = UNUserNotificationCenter.current()
+        return await withCheckedContinuation { (cont: CheckedContinuation<UNAuthorizationStatus, Never>) in
+            center.getNotificationSettings { settings in
+                dshOnMain {
+                    cont.resume(returning: settings.authorizationStatus)
+                }
             }
         }
     }
@@ -572,7 +575,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 1. 日历
 
-    private func createCalendarEvent(_ args: [String: Any]) async -> NativeToolResult {
+    func createCalendarEvent(_ args: [String: Any]) async -> NativeToolResult {
         if let denial = await require(.calendar, feature: "日历") { return denial }
         let action = args["action"] as? String ?? "query"
         let store = EKEventStore()
@@ -646,7 +649,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 2. 提醒事项
 
-    private func addReminder(_ args: [String: Any]) async -> NativeToolResult {
+    func addReminder(_ args: [String: Any]) async -> NativeToolResult {
         if let denial = await require(.reminders, feature: "提醒事项") { return denial }
         guard let title = args["title"] as? String, !title.isEmpty else {
             return .failure("缺少 title")
@@ -669,11 +672,12 @@ final class NativeToolsService: ObservableObject {
             reminder.addAlarm(EKAlarm(absoluteDate: due))
         }
         if let priority = Self.int(args["priority"]) {
-            reminder.priority = Int32(max(0, min(9, priority)))
+            let clamped = max(0, min(9, priority))
+            reminder.priority = Int32(clamped)
         }
 
         do {
-            try store.save(reminder, span: .thisEvent)
+            try store.commit()
         } catch {
             return .failure(error.localizedDescription)
         }
@@ -686,7 +690,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 3. 剪贴板
 
-    private func clipboard(_ args: [String: Any]) -> NativeToolResult {
+    func clipboard(_ args: [String: Any]) -> NativeToolResult {
         let action = args["action"] as? String ?? "read"
         if action == "write" {
             guard let text = args["text"] as? String else { return .failure("缺少 text") }
@@ -698,7 +702,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 4. 本地通知
 
-    private func notification(_ args: [String: Any]) async -> NativeToolResult {
+    func notification(_ args: [String: Any]) async -> NativeToolResult {
         let center = UNUserNotificationCenter.current()
         let action = args["action"] as? String ?? "schedule"
 
@@ -748,12 +752,12 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 5. 通讯录
 
-    private func contacts(_ args: [String: Any]) async -> NativeToolResult {
+    func contacts(_ args: [String: Any]) async -> NativeToolResult {
         if let denial = await require(.contacts, feature: "通讯录") { return denial }
         let store = CNContactStore()
         let keys: [CNKeyDescriptor] = [
-            CNContactGivenNameKey, CNContactFamilyNameKey,
-            CNContactPhoneNumbersKey, CNContactEmailAddressesKey
+            CNContactGivenNameKey as CNKeyDescriptor, CNContactFamilyNameKey as CNKeyDescriptor,
+            CNContactPhoneNumbersKey as CNKeyDescriptor, CNContactEmailAddressesKey as CNKeyDescriptor
         ]
         let request = CNContactFetchRequest(keysToFetch: keys)
         let query = args["query"] as? String ?? ""
@@ -783,7 +787,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 6. 打开 URL / 电话 / 邮件 / 快捷指令
 
-    private func openLink(_ args: [String: Any]) async -> NativeToolResult {
+    func openLink(_ args: [String: Any]) async -> NativeToolResult {
         var raw = ""
         if let url = args["url"] as? String, !url.isEmpty {
             raw = url
@@ -826,7 +830,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 7. 设备信息
 
-    private func deviceInfo(_ args: [String: Any]) async -> NativeToolResult {
+    func deviceInfo(_ args: [String: Any]) async -> NativeToolResult {
         let device = UIDevice.current
         device.isBatteryMonitoringEnabled = true
 
@@ -910,7 +914,7 @@ final class NativeToolsService: ObservableObject {
 
     // MARK: - 8. 语音播报
 
-    private func speak(_ args: [String: Any]) -> NativeToolResult {
+    func speak(_ args: [String: Any]) -> NativeToolResult {
         if (args["stop"] as? Bool) == true {
             synthesizer.stopSpeaking(at: .immediate)
             return .success(["stopped": true])
