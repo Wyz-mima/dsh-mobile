@@ -206,7 +206,12 @@ enum DTRegex {
         }
     }
 
-    private static func compile(pattern: String, flags: DTRegexFlags) -> Result<NSRegularExpression, String> {
+    private enum RegexCompileResult {
+        case success(NSRegularExpression)
+        case failure(String)
+    }
+
+    private static func compile(pattern: String, flags: DTRegexFlags) -> RegexCompileResult {
         guard !pattern.isEmpty else { return .failure("正则表达式为空") }
         do {
             let regex = try NSRegularExpression(pattern: pattern, options: flags.options)

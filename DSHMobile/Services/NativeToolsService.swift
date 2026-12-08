@@ -673,7 +673,7 @@ final class NativeToolsService: ObservableObject {
         }
         if let priority = Self.int(args["priority"]) {
             let clamped = max(0, min(9, priority))
-            reminder.priority = Int32(clamped)
+            reminder.priority = clamped
         }
 
         do {
