@@ -104,7 +104,18 @@ let package = Package(
                 "Services/AudioScopeFeature.swift",
                 "Views/AudioScopeView.swift",
                 "Services/HabitLearningEngine.swift",
-                "Views/HabitInsightsView.swift"
+                "Views/HabitInsightsView.swift",
+                "Services/ToolPipelineCore.swift",
+                "Services/ToolPipelineStore.swift",
+                "Views/PipelineWorkbenchView.swift",
+                "Services/LiveActivityCore.swift",
+                "Views/LiveActivityViews.swift",
+                "Services/KnowledgeGraphCore.swift",
+                "Views/KnowledgeGraphView.swift",
+                "Services/DataGovernanceService.swift",
+                "Views/DataGovernanceView.swift",
+                "Services/EndpointHealthService.swift",
+                "Views/EndpointHealthView.swift"
             ]
         )
     ]

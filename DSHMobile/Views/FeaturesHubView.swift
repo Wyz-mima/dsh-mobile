@@ -29,6 +29,11 @@ struct FeaturesHubView: View {
     @State private var showDevToolbox = false
     @State private var showAudioScope = false
     @State private var showHabits = false
+    @State private var showPipeline = false
+    @State private var showLiveActivity = false
+    @State private var showKnowledgeGraph = false
+    @State private var showDataGovernance = false
+    @State private var showEndpointHealth = false
 
     var body: some View {
         NavigationStack {
@@ -84,6 +89,10 @@ struct FeaturesHubView: View {
                 }
 
                 Section("外观与隐私") {
+                    hubRow(icon: "hand.raised.fingers.spread", color: .orange, title: "数据治理中心",
+                           desc: "数据血缘地图、定向删除、口令加密备份与恢复") {
+                        showDataGovernance = true
+                    }
                     hubRow(icon: "drop.rectangle", color: .cyan, title: "流体玻璃动效",
                            desc: "流体气泡、折叠卡片、物理开关、打字机粒子、侧滑抽屉") {
                         showFluidMotion = true
@@ -103,6 +112,14 @@ struct FeaturesHubView: View {
                 }
 
                 Section("智能体与知识") {
+                    hubRow(icon: "link.badge.plus", color: .cyan, title: "工具流水线",
+                           desc: "把多个已注册工具串成流水线，上一步输出注入下一步") {
+                        showPipeline = true
+                    }
+                    hubRow(icon: "circle.and.line.horizontal", color: .indigo, title: "知识图谱",
+                           desc: "从知识库抽取实体关系，Canvas 力导向图可视化溯源") {
+                        showKnowledgeGraph = true
+                    }
                     hubRow(icon: "list.bullet.clipboard", color: .teal, title: "Agent 计划模式",
                            desc: "目标分解、步骤时间线、失败自我反思重试") {
                         showAgentPlan = true
@@ -126,6 +143,14 @@ struct FeaturesHubView: View {
                 }
 
                 Section("系统能力") {
+                    hubRow(icon: "bolt.horizontal.circle", color: .yellow, title: "端点健康诊断",
+                           desc: "多 API 端点延迟探测、健康分、自动故障转移排序") {
+                        showEndpointHealth = true
+                    }
+                    hubRow(icon: "rectangle.on.rectangle.angled", color: .blue, title: "实时活动中心",
+                           desc: "动态岛/锁屏卡片模拟预览、状态机时间轴、配置") {
+                        showLiveActivity = true
+                    }
                     hubRow(icon: "waveform", color: .purple, title: "实时音频示波器",
                            desc: "麦克风采集，频谱/波形 Canvas 自绘，冻结帧对比") {
                         showAudioScope = true
@@ -189,6 +214,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showDevToolbox) { DeveloperToolboxView() }
             .sheet(isPresented: $showAudioScope) { AudioScopeView() }
             .sheet(isPresented: $showHabits) { HabitInsightsView(sessions: vm.sessions) }
+            .sheet(isPresented: $showPipeline) { PipelineWorkbenchView() }
+            .sheet(isPresented: $showLiveActivity) { DSHActivityHubView() }
+            .sheet(isPresented: $showKnowledgeGraph) { KnowledgeGraphView() }
+            .sheet(isPresented: $showDataGovernance) { DataGovernanceView() }
+            .sheet(isPresented: $showEndpointHealth) { EndpointHealthView() }
         }
     }
 
