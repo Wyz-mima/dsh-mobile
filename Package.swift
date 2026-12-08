@@ -125,7 +125,17 @@ let package = Package(
                 "Services/FocusTimerStore.swift",
                 "Views/FocusTimerView.swift",
                 "Services/PromptLabCore.swift",
-                "Views/PromptLabView.swift"
+                "Views/PromptLabView.swift",
+                "Views/SiriIntentsHubView.swift",
+                "Services/SiriIntentDefinitions.swift",
+                "Services/MultiAgentStudioCore.swift",
+                "Views/MultiAgentStudioView.swift",
+                "Services/LiveCaptionsFeature.swift",
+                "Views/LiveCaptionsView.swift",
+                "Services/TranslationWorkbenchCore.swift",
+                "Views/TranslationWorkbenchView.swift",
+                "Services/HealthInsightsService.swift",
+                "Views/HealthInsightsView.swift"
             ]
         )
     ]

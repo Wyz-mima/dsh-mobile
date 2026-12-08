@@ -33,6 +33,8 @@
     <key>NSCalendarsUsageDescription</key><string>允许 AI 帮你创建和管理日历事件</string>
     <key>NSRemindersUsageDescription</key><string>允许 AI 帮你创建提醒事项</string>
     <key>NSContactsUsageDescription</key><string>允许 AI 查询联系人以完成你的指令</string>
+    <!-- 健康数据洞察（只读） -->
+    <key>NSHealthShareUsageDescription</key><string>读取步数、心率与睡眠数据，为你生成健康趋势洞察</string>
     <!-- 深链：dshmobile:// 从外部唤起 App -->
     <key>CFBundleURLTypes</key>
     <array>

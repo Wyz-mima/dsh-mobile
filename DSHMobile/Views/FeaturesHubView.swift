@@ -39,6 +39,11 @@ struct FeaturesHubView: View {
     @State private var showCommandPalette = false
     @State private var showFocusTimer = false
     @State private var showPromptLab = false
+    @State private var showSiriIntents = false
+    @State private var showMultiAgent = false
+    @State private var showLiveCaptions = false
+    @State private var showTranslation = false
+    @State private var showHealthInsights = false
 
     var body: some View {
         NavigationStack {
@@ -203,6 +208,29 @@ struct FeaturesHubView: View {
                            desc: "模板变量填充、A/B 版本对比、评分与历史记录") {
                         showPromptLab = true
                     }
+                    hubRow(icon: "waveform.path.ecg", color: .mint, title: "实时双语字幕",
+                           desc: "麦克风实时转写字幕、双语对照、样式设置与 SRT 导出") {
+                        showLiveCaptions = true
+                    }
+                }
+
+                Section("智能体与生态") {
+                    hubRow(icon: "person.2.wave.2", color: .teal, title: "多 Agent 协作",
+                           desc: "研究员/批评家/综合者分工协作、辩论投票、结果综合") {
+                        showMultiAgent = true
+                    }
+                    hubRow(icon: "speaker.wave.3", color: .indigo, title: "Siri 与快捷指令",
+                           desc: "App Intents 联动，Siri 语音发消息/切角色/查知识库") {
+                        showSiriIntents = true
+                    }
+                    hubRow(icon: "character.bubble", color: .blue, title: "AI 翻译工作台",
+                           desc: "语言检测、术语表、翻译记忆库与双语对照阅读") {
+                        showTranslation = true
+                    }
+                    hubRow(icon: "heart.text.square", color: .red, title: "健康数据洞察",
+                           desc: "读取步数/心率/睡眠趋势，生成健康建议（只读）") {
+                        showHealthInsights = true
+                    }
                 }
             }
             .navigationTitle("新功能")
@@ -252,6 +280,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showCommandPalette) { CommandPaletteView(sessions: vm.sessions.map { CmdPaletteSession(id: $0.id.uuidString, title: $0.title, updatedAt: "") }, onCommand: { _ in }) }
             .sheet(isPresented: $showFocusTimer) { FocusTimerView() }
             .sheet(isPresented: $showPromptLab) { PromptLabView() }
+            .sheet(isPresented: $showSiriIntents) { SiriIntentsHubView() }
+            .sheet(isPresented: $showMultiAgent) { MultiAgentStudioView() }
+            .sheet(isPresented: $showLiveCaptions) { LiveCaptionsView() }
+            .sheet(isPresented: $showTranslation) { TranslationWorkbenchView() }
+            .sheet(isPresented: $showHealthInsights) { HealthInsightsView() }
         }
     }
 
