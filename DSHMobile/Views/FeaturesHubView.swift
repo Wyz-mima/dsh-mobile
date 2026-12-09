@@ -54,6 +54,16 @@ struct FeaturesHubView: View {
     @State private var showRegex = false
     @State private var showWidgetLab = false
     @State private var showDeepLink = false
+    @State private var showLedger = false
+    @State private var showMindMap = false
+    @State private var showScore = false
+    @State private var showDecision = false
+    @State private var showTypeLab = false
+    @State private var showWatermark = false
+    @State private var showMilestone = false
+    @State private var showCurrency = false
+    @State private var showPlanner = false
+    @State private var showDice = false
 
     var body: some View {
         NavigationStack {
@@ -270,6 +280,52 @@ struct FeaturesHubView: View {
                     }
                 }
 
+                Section("生活记录") {
+                    hubRow(icon: "wallet.bifold", color: .green, title: "个人记账簿",
+                           desc: "收支流水、分类统计、月度汇总与预算提醒") {
+                        showLedger = true
+                    }
+                    hubRow(icon: "mindmap", color: .purple, title: "思维导图",
+                           desc: "树状节点编辑、大纲/图形双视图、折叠与导出") {
+                        showMindMap = true
+                    }
+                    hubRow(icon: "trophy", color: .orange, title: "比赛计分板",
+                           desc: "多队计分、加减分档位、计时器与比赛历史") {
+                        showScore = true
+                    }
+                    hubRow(icon: "dice", color: .pink, title: "抽签决策",
+                           desc: "转盘抽取、不重复模式、抛硬币掷骰与历史") {
+                        showDecision = true
+                    }
+                    hubRow(icon: "textformat.size", color: .blue, title: "字体实验室",
+                           desc: "系统字体预览、字号字重调节、预设样式与收藏") {
+                        showTypeLab = true
+                    }
+                }
+
+                Section("更多工具") {
+                    hubRow(icon: "camera.filters", color: .cyan, title: "照片水印",
+                           desc: "文字/图片水印叠加、九宫格定位、平铺与导出相册") {
+                        showWatermark = true
+                    }
+                    hubRow(icon: "calendar.badge.exclamationmark", color: .red, title: "纪念日倒计时",
+                           desc: "正数/倒数日、置顶分类、周年计算与临近提醒") {
+                        showMilestone = true
+                    }
+                    hubRow(icon: "dollarsign.circle", color: .mint, title: "汇率换算",
+                           desc: "多币种实时汇率（离线兜底）、快速交换与历史") {
+                        showCurrency = true
+                    }
+                    hubRow(icon: "calendar.day.timeline.leading", color: .indigo, title: "时间块规划",
+                           desc: "一日时间轴排布、冲突检测、完成度与模板套用") {
+                        showPlanner = true
+                    }
+                    hubRow(icon: "cube.transparent", color: .yellow, title: "骰子实验室",
+                           desc: "多面骰翻滚动画、点数统计与分布图") {
+                        showDice = true
+                    }
+                }
+
                 Section("智能体与生态") {
                     hubRow(icon: "person.2.wave.2", color: .teal, title: "多 Agent 协作",
                            desc: "研究员/批评家/综合者分工协作、辩论投票、结果综合") {
@@ -351,6 +407,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showRegex) { RegexWorkbenchView() }
             .sheet(isPresented: $showWidgetLab) { WidgetLabView() }
             .sheet(isPresented: $showDeepLink) { DeepLinkStudioView() }
+            .sheet(isPresented: $showLedger) { ExpenseLedgerView() }
+            .sheet(isPresented: $showMindMap) { MindMapStudioView() }
+            .sheet(isPresented: $showScore) { ScoreBoardView() }
+            .sheet(isPresented: $showDecision) { DecisionPickerView() }
+            .sheet(isPresented: $showTypeLab) { TypeLabView() }
+            .sheet(isPresented: $showWatermark) { WatermarkStudioView() }
+            .sheet(isPresented: $showMilestone) { MilestoneCountdownView() }
+            .sheet(isPresented: $showCurrency) { CurrencyConverterView() }
+            .sheet(isPresented: $showPlanner) { DayPlannerView() }
+            .sheet(isPresented: $showDice) { DiceLabView() }
         }
     }
 

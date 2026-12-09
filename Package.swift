@@ -155,7 +155,27 @@ let package = Package(
                 "Services/WidgetLabCore.swift",
                 "Views/WidgetLabView.swift",
                 "Services/DeepLinkStudioCore.swift",
-                "Views/DeepLinkStudioView.swift"
+                "Views/DeepLinkStudioView.swift",
+                "Services/ExpenseLedgerCore.swift",
+                "Views/ExpenseLedgerView.swift",
+                "Services/MindMapStudioCore.swift",
+                "Views/MindMapStudioView.swift",
+                "Services/ScoreBoardCore.swift",
+                "Views/ScoreBoardView.swift",
+                "Services/DecisionPickerCore.swift",
+                "Views/DecisionPickerView.swift",
+                "Services/TypeLabCore.swift",
+                "Views/TypeLabView.swift",
+                "Services/WatermarkStudioCore.swift",
+                "Views/WatermarkStudioView.swift",
+                "Services/MilestoneCountdownCore.swift",
+                "Views/MilestoneCountdownView.swift",
+                "Services/CurrencyConverterCore.swift",
+                "Views/CurrencyConverterView.swift",
+                "Services/DayPlannerCore.swift",
+                "Views/DayPlannerView.swift",
+                "Services/DiceLabCore.swift",
+                "Views/DiceLabView.swift"
             ]
         )
     ]
