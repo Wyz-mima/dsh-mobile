@@ -204,17 +204,16 @@ struct DecisionPickerView: View {
                 lineWidth: isWin ? 3.0 : 1.0
             )
 
-            // 扇区文字
+            // 扇区文字：用 GraphicsContext 绘制 AttributedString（iOS 17 稳定 API）
             let mid: Double = start + slice / 2.0
             let radians: Double = mid * Double.pi / 180.0
             let textRadius: CGFloat = radius * 0.62
             let tx: CGFloat = center.x + CGFloat(cos(radians)) * textRadius
             let ty: CGFloat = center.y + CGFloat(sin(radians)) * textRadius
-            let label = Text(name)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(isWin ? Color.black : Color.white)
-                .lineLimit(1)
-            context.draw(context.resolve(label), at: CGPoint(x: tx, y: ty), anchor: .center)
+            var attr = AttributedString(name)
+            attr.font = Font.system(size: 13, weight: .semibold)
+            attr.foregroundColor = isWin ? .black : .white
+            context.draw(attr, at: CGPoint(x: tx, y: ty), anchor: .center)
         }
     }
 
