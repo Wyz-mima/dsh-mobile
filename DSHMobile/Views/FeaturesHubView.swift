@@ -64,6 +64,11 @@ struct FeaturesHubView: View {
     @State private var showCurrency = false
     @State private var showPlanner = false
     @State private var showDice = false
+    @State private var showGestureRecorder = false
+    @State private var showProgressMotion = false
+    @State private var showHabitHeatmap = false
+    @State private var showOKR = false
+    @State private var showHTTPDebugger = false
 
     var body: some View {
         NavigationStack {
@@ -326,6 +331,29 @@ struct FeaturesHubView: View {
                     }
                 }
 
+                Section(" round6 新能力") {
+                    hubRow(icon: "hand.draw", color: .pink, title: "手势轨迹录放",
+                           desc: "录制触摸轨迹、倍速回放、导出 SVG 与 JSON") {
+                        showGestureRecorder = true
+                    }
+                    hubRow(icon: "circle.circle", color: .cyan, title: "进度动画工坊",
+                           desc: "环形/线性/波浪/点阵四形态进度件与参数调节") {
+                        showProgressMotion = true
+                    }
+                    hubRow(icon: "square.grid.3x3.fill", color: .green, title: "习惯打卡热力图",
+                           desc: "GitHub 风格年度热力图、连续天数与完成率统计") {
+                        showHabitHeatmap = true
+                    }
+                    hubRow(icon: "target", color: .indigo, title: "OKR 目标追踪",
+                           desc: "季度目标与关键结果、进度更新与报告导出") {
+                        showOKR = true
+                    }
+                    hubRow(icon: "network", color: .orange, title: "HTTP 请求调试台",
+                           desc: "构造请求查看响应、集合管理、内置匿名 API 预设") {
+                        showHTTPDebugger = true
+                    }
+                }
+
                 Section("智能体与生态") {
                     hubRow(icon: "person.2.wave.2", color: .teal, title: "多 Agent 协作",
                            desc: "研究员/批评家/综合者分工协作、辩论投票、结果综合") {
@@ -417,6 +445,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showCurrency) { CurrencyConverterView() }
             .sheet(isPresented: $showPlanner) { DayPlannerView() }
             .sheet(isPresented: $showDice) { DiceLabView() }
+            .sheet(isPresented: $showGestureRecorder) { GestureRecorderView() }
+            .sheet(isPresented: $showProgressMotion) { ProgressMotionView() }
+            .sheet(isPresented: $showHabitHeatmap) { HabitHeatmapView() }
+            .sheet(isPresented: $showOKR) { OKRTrackerView() }
+            .sheet(isPresented: $showHTTPDebugger) { HTTPDebuggerView() }
         }
     }
 

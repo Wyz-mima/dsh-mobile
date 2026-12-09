@@ -175,7 +175,17 @@ let package = Package(
                 "Services/DayPlannerCore.swift",
                 "Views/DayPlannerView.swift",
                 "Services/DiceLabCore.swift",
-                "Views/DiceLabView.swift"
+                "Views/DiceLabView.swift",
+                "Services/GestureRecorderCore.swift",
+                "Views/GestureRecorderView.swift",
+                "Services/ProgressMotionCore.swift",
+                "Views/ProgressMotionView.swift",
+                "Services/HabitHeatmapCore.swift",
+                "Views/HabitHeatmapView.swift",
+                "Services/OKRTrackerCore.swift",
+                "Views/OKRTrackerView.swift",
+                "Services/HTTPDebuggerCore.swift",
+                "Views/HTTPDebuggerView.swift"
             ]
         )
     ]
