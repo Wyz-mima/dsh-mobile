@@ -492,7 +492,7 @@ final class RolePlayTheaterCore: ObservableObject {
             guard let http = response as? HTTPURLResponse,
                   (200..<300).contains(http.statusCode) else { return nil }
             let decoded = try JSONDecoder().decode(RolePlayChatResponse.self, from: data)
-            let content = decoded.choices?.first?.message?.content?
+            let content = decoded.choices?.first?.message?.content
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             guard let text = content, !text.isEmpty else { return nil }
             return text

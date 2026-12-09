@@ -296,7 +296,6 @@ class NotificationHubCore: ObservableObject {
         case .provisional: return "临时授权"
         case .ephemeral: return "临时授权"
         case .denied: return "已拒绝"
-        case .restricted: return "受限制"
         case .notDetermined: return "尚未请求"
         @unknown default: return "未知状态"
         }
@@ -309,9 +308,26 @@ class NotificationHubCore: ObservableObject {
             || authorizationStatus == .ephemeral
     }
 
-    /// 使用 async 版本的 getNotificationSettings() 读取权限（Xcode 16.4 SDK 签名）。
+    /// 用 withCheckedContinuation 包装回调式 getNotificationSettings（兼容 Xcode 16.4 SDK）。
+    private func fetchSettings() async -> UNNotificationSettings {
+        return await withCheckedContinuation { continuation in
+            center.getNotificationSettings { settings in
+                continuation.resume(returning: settings)
+            }
+        }
+    }
+
+    /// 用 withCheckedContinuation 包装回调式 requestAuthorization。
+    private func requestAuth() async -> Bool {
+        return await withCheckedContinuation { continuation in
+            center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+                continuation.resume(returning: granted)
+            }
+        }
+    }
+
     func refreshAuthorizationStatus() async {
-        let settings = await center.getNotificationSettings()
+        let settings = await fetchSettings()
         authorizationStatus = settings.authorizationStatus
         if canRegisterNotifications() {
             permissionMessage = "系统通知已开启，提醒会按时推送。"
@@ -324,16 +340,12 @@ class NotificationHubCore: ObservableObject {
 
     /// 申请通知权限；即使失败也保留本地提醒记录。
     func requestPermission() async {
-        do {
-            let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
-            let settings = await center.getNotificationSettings()
-            authorizationStatus = settings.authorizationStatus
-            permissionMessage = granted
-                ? "系统通知已开启，提醒会按时推送。"
-                : "未获得通知权限；提醒仍会保存在本地，可在系统设置中手动开启。"
-        } catch {
-            permissionMessage = "申请通知权限失败：\(error.localizedDescription)；提醒已保存在本地。"
-        }
+        let granted = await requestAuth()
+        let settings = await fetchSettings()
+        authorizationStatus = settings.authorizationStatus
+        permissionMessage = granted
+            ? "系统通知已开启，提醒会按时推送。"
+            : "未获得通知权限；提醒仍会保存在本地，可在系统设置中手动开启。"
         await rebuildScheduledNotifications()
     }
 
