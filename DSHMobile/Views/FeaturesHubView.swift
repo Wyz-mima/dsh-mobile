@@ -79,6 +79,11 @@ struct FeaturesHubView: View {
     @State private var showFocusForest = false
     @State private var showPasswordAudit = false
     @State private var showUnitConverter = false
+    @State private var showVideoCut = false
+    @State private var showWhiteboard = false
+    @State private var showAnnotation = false
+    @State private var showColorHarmony = false
+    @State private var showCalendarSub = false
 
     var body: some View {
         NavigationStack {
@@ -402,6 +407,26 @@ struct FeaturesHubView: View {
                            desc: "存储/速度/压力/能量等十类换算、快捷对与自定义规则") {
                         showUnitConverter = true
                     }
+                    hubRow(icon: "video.badge.waveform", color: .red, title: "视频剪辑工作台",
+                           desc: "选视频读元信息抽帧、剪辑点区间管理与时间轴可视化") {
+                        showVideoCut = true
+                    }
+                    hubRow(icon: "rectangle.on.rectangle", color: .blue, title: "无限白板",
+                           desc: "可平移缩放画布上的便签、连接线、自由布局与导出") {
+                        showWhiteboard = true
+                    }
+                    hubRow(icon: "highlighter", color: .yellow, title: "文本批注工作台",
+                           desc: "选区高亮批注、关键词统计、跳转与 Markdown 导出") {
+                        showAnnotation = true
+                    }
+                    hubRow(icon: "paintpalette", color: .pink, title: "色彩搭配工坊",
+                           desc: "五色规则配色、HEX/RGB/HSL 互转、WCAG 对比度检测") {
+                        showColorHarmony = true
+                    }
+                    hubRow(icon: "calendar.badge.plus", color: .teal, title: "日历订阅管理",
+                           desc: "ics 订阅源管理、事件解析与标准 ics 导出") {
+                        showCalendarSub = true
+                    }
                 }
 
                 Section("智能体与生态") {
@@ -510,6 +535,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showFocusForest) { FocusForestView() }
             .sheet(isPresented: $showPasswordAudit) { PasswordAuditView() }
             .sheet(isPresented: $showUnitConverter) { UnitConverterProView() }
+            .sheet(isPresented: $showVideoCut) { VideoCutStudioView() }
+            .sheet(isPresented: $showWhiteboard) { WhiteboardView() }
+            .sheet(isPresented: $showAnnotation) { AnnotationWorkbenchView() }
+            .sheet(isPresented: $showColorHarmony) { ColorHarmonyView() }
+            .sheet(isPresented: $showCalendarSub) { CalendarSubscriberView() }
         }
     }
 

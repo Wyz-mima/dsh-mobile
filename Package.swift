@@ -205,7 +205,17 @@ let package = Package(
                 "Services/PasswordAuditCore.swift",
                 "Views/PasswordAuditView.swift",
                 "Services/UnitConverterProCore.swift",
-                "Views/UnitConverterProView.swift"
+                "Views/UnitConverterProView.swift",
+                "Services/VideoCutStudioCore.swift",
+                "Views/VideoCutStudioView.swift",
+                "Services/WhiteboardCore.swift",
+                "Views/WhiteboardView.swift",
+                "Services/AnnotationWorkbenchCore.swift",
+                "Views/AnnotationWorkbenchView.swift",
+                "Services/ColorHarmonyCore.swift",
+                "Views/ColorHarmonyView.swift",
+                "Services/CalendarSubscriberCore.swift",
+                "Views/CalendarSubscriberView.swift"
             ]
         )
     ]
