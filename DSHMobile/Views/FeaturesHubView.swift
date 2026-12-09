@@ -74,6 +74,11 @@ struct FeaturesHubView: View {
     @State private var showRolePlay = false
     @State private var showOpenAPI = false
     @State private var showNotificationHub = false
+    @State private var showSpringLab = false
+    @State private var showWordCloud = false
+    @State private var showFocusForest = false
+    @State private var showPasswordAudit = false
+    @State private var showUnitConverter = false
 
     var body: some View {
         NavigationStack {
@@ -377,6 +382,26 @@ struct FeaturesHubView: View {
                            desc: "定时/重复本地提醒、权限管理、锁屏卡片样式预览") {
                         showNotificationHub = true
                     }
+                    hubRow(icon: "waveform.path.ecg.rectangle", color: .purple, title: "弹簧动效实验室",
+                           desc: "质量/刚度/阻尼参数实验、回弹预览与位移曲线对比") {
+                        showSpringLab = true
+                    }
+                    hubRow(icon: "cloud", color: .cyan, title: "词云生成器",
+                           desc: "中英文分词词频统计、螺旋布局词云与 SVG 导出") {
+                        showWordCloud = true
+                    }
+                    hubRow(icon: "leaf", color: .green, title: "番茄森林",
+                           desc: "专注时长养成虚拟森林、成就徽章与连续天数") {
+                        showFocusForest = true
+                    }
+                    hubRow(icon: "key.fill", color: .orange, title: "密码强度审计",
+                           desc: "密码熵值评分、安全随机生成、口令短语与批量审计") {
+                        showPasswordAudit = true
+                    }
+                    hubRow(icon: "arrow.left.arrow.right", color: .mint, title: "全能单位换算",
+                           desc: "存储/速度/压力/能量等十类换算、快捷对与自定义规则") {
+                        showUnitConverter = true
+                    }
                 }
 
                 Section("智能体与生态") {
@@ -480,6 +505,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showRolePlay) { RolePlayTheaterView() }
             .sheet(isPresented: $showOpenAPI) { OpenAPIDesignerView() }
             .sheet(isPresented: $showNotificationHub) { NotificationHubView() }
+            .sheet(isPresented: $showSpringLab) { SpringLabView() }
+            .sheet(isPresented: $showWordCloud) { WordCloudStudioView() }
+            .sheet(isPresented: $showFocusForest) { FocusForestView() }
+            .sheet(isPresented: $showPasswordAudit) { PasswordAuditView() }
+            .sheet(isPresented: $showUnitConverter) { UnitConverterProView() }
         }
     }
 

@@ -195,7 +195,17 @@ let package = Package(
                 "Services/OpenAPIDesignerCore.swift",
                 "Views/OpenAPIDesignerView.swift",
                 "Services/NotificationHubCore.swift",
-                "Views/NotificationHubView.swift"
+                "Views/NotificationHubView.swift",
+                "Services/SpringLabCore.swift",
+                "Views/SpringLabView.swift",
+                "Services/WordCloudStudioCore.swift",
+                "Views/WordCloudStudioView.swift",
+                "Services/FocusForestCore.swift",
+                "Views/FocusForestView.swift",
+                "Services/PasswordAuditCore.swift",
+                "Views/PasswordAuditView.swift",
+                "Services/UnitConverterProCore.swift",
+                "Views/UnitConverterProView.swift"
             ]
         )
     ]
