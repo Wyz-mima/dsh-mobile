@@ -236,7 +236,8 @@ final class PasswordVaultCore: ObservableObject {
             return restored
         }
         let fresh = SymmetricKey(size: .bits256)
-        defaults.set(fresh.rawRepresentation, forKey: keyStorageKey)
+        let keyData = fresh.withUnsafeBytes { Data($0) }
+        defaults.set(keyData, forKey: keyStorageKey)
         return fresh
     }
 

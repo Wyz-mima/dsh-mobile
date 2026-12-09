@@ -319,7 +319,7 @@ final class CalendarAgendaCore: ObservableObject {
     /// 生成演示数据（含一处刻意制造的冲突，便于演示冲突检测）
     private func loadDemoData() {
         let calendar = Calendar.current
-        let demo = CalAgendaCore.demoDate
+        let demo = CalendarAgendaCore.demoDate
         events = [
             CalAgendaEvent(id: "demo-1", title: "晨会", startDate: demo(-1, 9, 30, calendar),
                            endDate: demo(-1, 10, 0, calendar), calendarTitle: "工作",

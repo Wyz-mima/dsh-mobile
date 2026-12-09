@@ -131,7 +131,7 @@ struct CalendarAgendaView: View {
             } else {
                 ForEach(Array(events.prefix(3))) { event in
                     HStack(alignment: .top, spacing: 6) {
-                        Text(event.isAllDay ? "全天" : CalAgendaCore.timeText(event.startDate))
+                        Text(event.isAllDay ? "全天" : CalendarAgendaCore.timeText(event.startDate))
                             .font(.caption2)
                             .monospacedDigit()
                         Text(event.title)
@@ -166,10 +166,10 @@ struct CalendarAgendaView: View {
                 }
                 Spacer()
                 VStack(spacing: 2) {
-                    Text(CalAgendaCore.relativeLabel(core.selectedDate))
+                    Text(CalendarAgendaCore.relativeLabel(core.selectedDate))
                         .font(.subheadline)
                         .fontWeight(.semibold)
-                    Text(CalAgendaCore.dayTitle(core.selectedDate))
+                    Text(CalendarAgendaCore.dayTitle(core.selectedDate))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -254,10 +254,10 @@ struct CalendarAgendaView: View {
                 ForEach(core.timelineGroups) { group in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text(CalAgendaCore.relativeLabel(group.date))
+                            Text(CalendarAgendaCore.relativeLabel(group.date))
                                 .font(.subheadline)
                                 .fontWeight(.semibold)
-                            Text(CalAgendaCore.dayTitle(group.date))
+                            Text(CalendarAgendaCore.dayTitle(group.date))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Spacer()
@@ -283,11 +283,11 @@ struct CalendarAgendaView: View {
                         .font(.caption2)
                         .fontWeight(.semibold)
                 } else {
-                    Text(CalAgendaCore.timeText(event.startDate))
+                    Text(CalendarAgendaCore.timeText(event.startDate))
                         .font(.caption2)
                         .fontWeight(.semibold)
                         .monospacedDigit()
-                    Text(CalAgendaCore.timeText(event.endDate))
+                    Text(CalendarAgendaCore.timeText(event.endDate))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .monospacedDigit()
