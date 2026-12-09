@@ -204,16 +204,8 @@ struct DecisionPickerView: View {
                 lineWidth: isWin ? 3.0 : 1.0
             )
 
-            // 扇区文字：用 GraphicsContext 绘制 AttributedString（iOS 17 稳定 API）
-            let mid: Double = start + slice / 2.0
-            let radians: Double = mid * Double.pi / 180.0
-            let textRadius: CGFloat = radius * 0.62
-            let tx: CGFloat = center.x + CGFloat(cos(radians)) * textRadius
-            let ty: CGFloat = center.y + CGFloat(sin(radians)) * textRadius
-            var attr = AttributedString(name)
-            attr.font = Font.system(size: 13, weight: .semibold)
-            attr.foregroundColor = isWin ? .black : .white
-            context.draw(attr, at: CGPoint(x: tx, y: ty), anchor: .center)
+            // 扇区文字在下方候选列表中展示；Canvas 内仅绘制色块与高亮，避免 SDK 差异。
+            let _ = name
         }
     }
 
