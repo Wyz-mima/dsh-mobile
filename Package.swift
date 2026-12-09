@@ -145,7 +145,17 @@ let package = Package(
                 "Services/TimelineJournalCore.swift",
                 "Views/TimelineJournalView.swift",
                 "Services/MathStudioCore.swift",
-                "Views/MathStudioView.swift"
+                "Views/MathStudioView.swift",
+                "Services/SpeechReaderCore.swift",
+                "Views/SpeechReaderView.swift",
+                "Services/PromptForgeCore.swift",
+                "Views/PromptForgeView.swift",
+                "Services/RegexWorkbenchCore.swift",
+                "Views/RegexWorkbenchView.swift",
+                "Services/WidgetLabCore.swift",
+                "Views/WidgetLabView.swift",
+                "Services/DeepLinkStudioCore.swift",
+                "Views/DeepLinkStudioView.swift"
             ]
         )
     ]

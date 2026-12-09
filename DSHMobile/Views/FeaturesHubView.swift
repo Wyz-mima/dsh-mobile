@@ -49,6 +49,11 @@ struct FeaturesHubView: View {
     @State private var showPassword = false
     @State private var showJournal = false
     @State private var showMath = false
+    @State private var showSpeech = false
+    @State private var showForge = false
+    @State private var showRegex = false
+    @State private var showWidgetLab = false
+    @State private var showDeepLink = false
 
     var body: some View {
         NavigationStack {
@@ -242,6 +247,29 @@ struct FeaturesHubView: View {
                     }
                 }
 
+                Section("创作与工具") {
+                    hubRow(icon: "speaker.wave.2", color: .indigo, title: "长文朗读器",
+                           desc: "多语音/语速音调、逐句高亮、播放队列与朗读历史") {
+                        showSpeech = true
+                    }
+                    hubRow(icon: "wand.and.stars", color: .purple, title: "生图提示词工坊",
+                           desc: "结构化词条组合、模板复用、AI 润色、一键复制") {
+                        showForge = true
+                    }
+                    hubRow(icon: "regexkit", color: .pink, title: "正则调试器",
+                           desc: "实时匹配高亮、捕获组列表、常用正则库、语法速查") {
+                        showRegex = true
+                    }
+                    hubRow(icon: "square.grid.2x2", color: .cyan, title: "小组件实验室",
+                           desc: "多尺寸小组件与动态岛形态模拟、主题切换、配置导出") {
+                        showWidgetLab = true
+                    }
+                    hubRow(icon: "link.circle", color: .mint, title: "深链管理器",
+                           desc: "URL Scheme 模板、参数填充解析、二维码生成与测试唤起") {
+                        showDeepLink = true
+                    }
+                }
+
                 Section("智能体与生态") {
                     hubRow(icon: "person.2.wave.2", color: .teal, title: "多 Agent 协作",
                            desc: "研究员/批评家/综合者分工协作、辩论投票、结果综合") {
@@ -318,6 +346,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showPassword) { PasswordVaultView() }
             .sheet(isPresented: $showJournal) { TimelineJournalView() }
             .sheet(isPresented: $showMath) { MathStudioView() }
+            .sheet(isPresented: $showSpeech) { SpeechReaderView() }
+            .sheet(isPresented: $showForge) { PromptForgeView() }
+            .sheet(isPresented: $showRegex) { RegexWorkbenchView() }
+            .sheet(isPresented: $showWidgetLab) { WidgetLabView() }
+            .sheet(isPresented: $showDeepLink) { DeepLinkStudioView() }
         }
     }
 
