@@ -214,7 +214,7 @@ struct DecisionPickerView: View {
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundColor(isWin ? Color.black : Color.white)
                 .lineLimit(1)
-            context.draw(label, at: CGPoint(x: tx, y: ty), anchor: .center)
+            context.draw(context.resolve(label), at: CGPoint(x: tx, y: ty), anchor: .center)
         }
     }
 

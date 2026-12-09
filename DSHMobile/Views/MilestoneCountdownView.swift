@@ -124,7 +124,7 @@ struct MilestoneCountdownView: View {
         icon: String,
         isSelected: Bool,
         tint: Color,
-        action: () -> Void
+        action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
             HStack(spacing: 5) {

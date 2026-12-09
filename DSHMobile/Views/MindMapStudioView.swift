@@ -390,7 +390,7 @@ struct MindMapGraphNodeView: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .frame(width: 150, minHeight: 44)
+            .frame(width: 150, height: 44)
             .background(
                 RoundedRectangle(cornerRadius: 10)
                     .fill(item.id == core.selectedNodeID
