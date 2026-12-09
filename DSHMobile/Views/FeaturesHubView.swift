@@ -69,6 +69,11 @@ struct FeaturesHubView: View {
     @State private var showHabitHeatmap = false
     @State private var showOKR = false
     @State private var showHTTPDebugger = false
+    @State private var showPromptChain = false
+    @State private var showImageQA = false
+    @State private var showRolePlay = false
+    @State private var showOpenAPI = false
+    @State private var showNotificationHub = false
 
     var body: some View {
         NavigationStack {
@@ -352,6 +357,26 @@ struct FeaturesHubView: View {
                            desc: "构造请求查看响应、集合管理、内置匿名 API 预设") {
                         showHTTPDebugger = true
                     }
+                    hubRow(icon: "link.badge.plus", color: .purple, title: "提示词链式编排",
+                           desc: "多个提示词节点串联，输出注入下一步，接匿名 API") {
+                        showPromptChain = true
+                    }
+                    hubRow(icon: "photo.badge.viewfinder", color: .pink, title: "图像问答工作坊",
+                           desc: "选图本地分析生成描述，围绕图片提问与历史记录") {
+                        showImageQA = true
+                    }
+                    hubRow(icon: "theatermasks", color: .red, title: "AI 角色扮演剧场",
+                           desc: "多角色按剧本轮流发言、情绪标签、导出 Markdown 剧本") {
+                        showRolePlay = true
+                    }
+                    hubRow(icon: "doc.badge.gearshape", color: .teal, title: "OpenAPI 设计器",
+                           desc: "端点设计、Mock 预览、OpenAPI 3.0 导出与示例数据生成") {
+                        showOpenAPI = true
+                    }
+                    hubRow(icon: "bell.badge", color: .yellow, title: "智能提醒台",
+                           desc: "定时/重复本地提醒、权限管理、锁屏卡片样式预览") {
+                        showNotificationHub = true
+                    }
                 }
 
                 Section("智能体与生态") {
@@ -450,6 +475,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showHabitHeatmap) { HabitHeatmapView() }
             .sheet(isPresented: $showOKR) { OKRTrackerView() }
             .sheet(isPresented: $showHTTPDebugger) { HTTPDebuggerView() }
+            .sheet(isPresented: $showPromptChain) { PromptChainView() }
+            .sheet(isPresented: $showImageQA) { ImageQAView() }
+            .sheet(isPresented: $showRolePlay) { RolePlayTheaterView() }
+            .sheet(isPresented: $showOpenAPI) { OpenAPIDesignerView() }
+            .sheet(isPresented: $showNotificationHub) { NotificationHubView() }
         }
     }
 

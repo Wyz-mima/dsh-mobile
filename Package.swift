@@ -185,7 +185,17 @@ let package = Package(
                 "Services/OKRTrackerCore.swift",
                 "Views/OKRTrackerView.swift",
                 "Services/HTTPDebuggerCore.swift",
-                "Views/HTTPDebuggerView.swift"
+                "Views/HTTPDebuggerView.swift",
+                "Services/PromptChainCore.swift",
+                "Views/PromptChainView.swift",
+                "Services/ImageQACore.swift",
+                "Views/ImageQAView.swift",
+                "Services/RolePlayTheaterCore.swift",
+                "Views/RolePlayTheaterView.swift",
+                "Services/OpenAPIDesignerCore.swift",
+                "Views/OpenAPIDesignerView.swift",
+                "Services/NotificationHubCore.swift",
+                "Views/NotificationHubView.swift"
             ]
         )
     ]
