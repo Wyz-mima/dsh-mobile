@@ -135,7 +135,17 @@ let package = Package(
                 "Services/TranslationWorkbenchCore.swift",
                 "Views/TranslationWorkbenchView.swift",
                 "Services/HealthInsightsService.swift",
-                "Views/HealthInsightsView.swift"
+                "Views/HealthInsightsView.swift",
+                "Services/LocationIntelligenceCore.swift",
+                "Views/LocationIntelligenceView.swift",
+                "Services/CalendarAgendaCore.swift",
+                "Views/CalendarAgendaView.swift",
+                "Services/PasswordVaultCore.swift",
+                "Views/PasswordVaultView.swift",
+                "Services/TimelineJournalCore.swift",
+                "Views/TimelineJournalView.swift",
+                "Services/MathStudioCore.swift",
+                "Views/MathStudioView.swift"
             ]
         )
     ]

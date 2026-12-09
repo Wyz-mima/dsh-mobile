@@ -44,6 +44,11 @@ struct FeaturesHubView: View {
     @State private var showLiveCaptions = false
     @State private var showTranslation = false
     @State private var showHealthInsights = false
+    @State private var showLocation = false
+    @State private var showCalendar = false
+    @State private var showPassword = false
+    @State private var showJournal = false
+    @State private var showMath = false
 
     var body: some View {
         NavigationStack {
@@ -214,6 +219,29 @@ struct FeaturesHubView: View {
                     }
                 }
 
+                Section("生活与效率") {
+                    hubRow(icon: "location.circle", color: .red, title: "位置智能",
+                           desc: "常用地点收藏、地理围栏、进出事件时间线") {
+                        showLocation = true
+                    }
+                    hubRow(icon: "calendar.badge.clock", color: .blue, title: "日历日程",
+                           desc: "系统日程时间线、今日概览、冲突检测（演示模式可用）") {
+                        showCalendar = true
+                    }
+                    hubRow(icon: "lock.shield", color: .green, title: "密码安全箱",
+                           desc: "随机密码生成、强度评估、加密本地密码库") {
+                        showPassword = true
+                    }
+                    hubRow(icon: "book.closed", color: .orange, title: "时间轴日记",
+                           desc: "日记与心情追踪、连续打卡、心情统计、JSON 导出") {
+                        showJournal = true
+                    }
+                    hubRow(icon: "function", color: .purple, title: "科学计算",
+                           desc: "表达式求值器、六类单位换算、计算历史") {
+                        showMath = true
+                    }
+                }
+
                 Section("智能体与生态") {
                     hubRow(icon: "person.2.wave.2", color: .teal, title: "多 Agent 协作",
                            desc: "研究员/批评家/综合者分工协作、辩论投票、结果综合") {
@@ -285,6 +313,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showLiveCaptions) { LiveCaptionsView() }
             .sheet(isPresented: $showTranslation) { TranslationWorkbenchView() }
             .sheet(isPresented: $showHealthInsights) { HealthInsightsView() }
+            .sheet(isPresented: $showLocation) { LocationIntelligenceView() }
+            .sheet(isPresented: $showCalendar) { CalendarAgendaView() }
+            .sheet(isPresented: $showPassword) { PasswordVaultView() }
+            .sheet(isPresented: $showJournal) { TimelineJournalView() }
+            .sheet(isPresented: $showMath) { MathStudioView() }
         }
     }
 
