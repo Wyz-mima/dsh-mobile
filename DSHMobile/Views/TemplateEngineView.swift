@@ -233,7 +233,7 @@ struct TemplateEngineView: View {
                         Text("高亮预览（红=缺失取值，蓝=已登记）")
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                        Text(highlightedBody(template.body))
+                        highlightedBody(template.body)
                             .font(.footnote)
                     }
                     .padding(8)

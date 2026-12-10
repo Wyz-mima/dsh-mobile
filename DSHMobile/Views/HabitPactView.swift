@@ -341,7 +341,7 @@ struct HabitPactView: View {
         return HStack(spacing: 12) {
             Button {
                 withAnimation(.spring(response: 0.3)) {
-                    core.toggleCheckIn(for: contract)
+                    _ = core.toggleCheckIn(for: contract)
                 }
             } label: {
                 ZStack {

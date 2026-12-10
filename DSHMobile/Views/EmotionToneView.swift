@@ -515,7 +515,7 @@ struct EmotionToneView: View {
 
     private func historyRow(_ record: EmotionToneRecord) -> some View {
         HStack(spacing: 10) {
-            But                Button {
+                Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         core.toggleFavorite(record)
                     }

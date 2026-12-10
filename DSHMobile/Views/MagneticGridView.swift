@@ -245,7 +245,7 @@ struct MagneticGridView: View {
                 .fill(Color.green.opacity(0.14))
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.green, style: StrokeStyle(lineWidth: 2, lineDash: [6, 4]))
+                        .stroke(Color.green, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
                 )
                 .frame(width: width, height: height)
                 .offset(

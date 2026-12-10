@@ -19,7 +19,7 @@ struct DashBoardForgeDropDelegate: DropDelegate {
 
     func performDrop(info: DropInfo) -> Bool {
         guard let provider = info.itemProviders(for: ["public.text"]).first else { return false }
-        provider.loadObject(ofType: NSString.self) { object, _ in
+        provider.loadObject(ofClass: NSString.self) { object, _ in
             guard let text = object as? String, let sourceID = UUID(uuidString: text) else { return }
             DispatchQueue.main.async {
                 onMove(sourceID, targetID)
@@ -444,7 +444,7 @@ struct DashBoardForgeView: View {
                 var track = Path()
                 track.addArc(center: center, radius: radius,
                              startAngle: .degrees(0), endAngle: .degrees(360), clockwise: false)
-                context.stroke(track, with: Color.gray.opacity(0.22), lineWidth: lineWidth)
+                context.stroke(track, with: .color(Color.gray.opacity(0.22)), lineWidth: lineWidth)
                 let progress = widget.progress
                 if progress > 0 {
                     var arc = Path()
@@ -452,7 +452,7 @@ struct DashBoardForgeView: View {
                                startAngle: .degrees(-90),
                                endAngle: .degrees(-90 + 360 * progress),
                                clockwise: false)
-                    context.stroke(arc, with: accent, lineWidth: lineWidth)
+                    context.stroke(arc, with: .color(accent), lineWidth: lineWidth)
                 }
             }
             .frame(height: 110)
@@ -489,12 +489,12 @@ struct DashBoardForgeView: View {
                             path.addLine(to: point)
                         }
                     }
-                    context.stroke(path, with: accent, lineWidth: 2.5)
+                    context.stroke(path, with: .color(accent), lineWidth: 2.5)
                     if let last = values.last {
                         let ratio = (CGFloat(last) - CGFloat(minValue)) / CGFloat(range)
                         let y = size.height - 8 - ratio * (size.height - 16)
                         let dot = Path(ellipseIn: CGRect(x: size.width - 6, y: y - 6, width: 12, height: 12))
-                        context.fill(dot, with: accent)
+                        context.fill(dot, with: .color(accent))
                     }
                 }
                 .frame(height: 88)
@@ -531,7 +531,7 @@ struct DashBoardForgeView: View {
                         height: height
                     )
                     let bar = Path(roundedRect: rect, cornerRadius: 3)
-                    context.fill(bar, with: accent.opacity(index % 2 == 0 ? 1.0 : 0.62))
+                    context.fill(bar, with: .color(accent.opacity(index % 2 == 0 ? 1.0 : 0.62)))
                 }
             }
             .frame(height: 88)

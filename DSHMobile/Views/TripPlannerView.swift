@@ -96,8 +96,8 @@ struct TripPlannerView: View {
 
     // MARK: 工具栏
 
-    @ViewBuilder
-    private var toolbarContent: some View {
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .navigationBarLeading) {
             Menu {
                 ForEach(core.trips) { trip in

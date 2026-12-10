@@ -179,7 +179,7 @@ struct ShortcutFlowAction: Codable, Identifiable, Hashable {
 
 /// 流程模板：一组有序动作 + 触发器
 struct ShortcutFlowTemplate: Codable, Identifiable, Hashable {
-    let id: UUID
+    var id: UUID
     var name: String
     var note: String
     var symbol: String
