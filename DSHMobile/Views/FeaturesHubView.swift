@@ -104,6 +104,16 @@ struct FeaturesHubView: View {
     @State private var showRadix = false
     @State private var showBreathing = false
     @State private var showReading = false
+    @State private var showMagneticGrid = false
+    @State private var showAISearchDesk = false
+    @State private var showEmotionTone = false
+    @State private var showHabitPact = false
+    @State private var showAPIContractLab = false
+    @State private var showShortcutFlow = false
+    @State private var showDashBoardForge = false
+    @State private var showDecisionMatrix = false
+    @State private var showTemplateEngine = false
+    @State private var showTripPlanner = false
 
     var body: some View {
         NavigationStack {
@@ -553,6 +563,49 @@ struct FeaturesHubView: View {
                         showReading = true
                     }
                 }
+
+                Section("round9 新能力") {
+                    hubRow(icon: "square.grid.3x3", color: .pink, title: "磁吸网格布局",
+                           desc: "拖拽卡片磁吸对齐、弹簧回弹、网格参数调节与布局导出") {
+                        showMagneticGrid = true
+                    }
+                    hubRow(icon: "magnifyingglass.circle", color: .blue, title: "AI 联网搜索台",
+                           desc: "搜索式问答、历史收藏分类、离线降级与关键词检索") {
+                        showAISearchDesk = true
+                    }
+                    hubRow(icon: "paintpalette.fill", color: .purple, title: "情绪色彩分析",
+                           desc: "文字情绪识别、情绪色卡、强度分布与历史趋势") {
+                        showEmotionTone = true
+                    }
+                    hubRow(icon: "handshake.fill", color: .orange, title: "习惯契约打卡",
+                           desc: "奖惩契约、连续打卡、积分结算与日历热力回顾") {
+                        showHabitPact = true
+                    }
+                    hubRow(icon: "checkmark.seal", color: .green, title: "API 契约测试台",
+                           desc: "接口契约断言、批量校验、文档生成与 JSON 导入导出") {
+                        showAPIContractLab = true
+                    }
+                    hubRow(icon: "bolt.badge.clockwise", color: .teal, title: "快捷指令编排",
+                           desc: "节点式动作链编排、触发器与顺序试运行日志") {
+                        showShortcutFlow = true
+                    }
+                    hubRow(icon: "rectangle.grid.2x2.fill", color: .indigo, title: "可定制仪表盘",
+                           desc: "部件化卡片拖拽排序、多种图表与主题配置") {
+                        showDashBoardForge = true
+                    }
+                    hubRow(icon: "chart.bar.doc.horizontal", color: .mint, title: "加权决策矩阵",
+                           desc: "多方案多准则加权评分、方案排序与敏感性分析") {
+                        showDecisionMatrix = true
+                    }
+                    hubRow(icon: "text.badge.star", color: .cyan, title: "动态模板引擎",
+                           desc: "{{变量}}占位符渲染、变量检测、批量生成与历史") {
+                        showTemplateEngine = true
+                    }
+                    hubRow(icon: "airplane", color: .red, title: "多日行程规划",
+                           desc: "多日行程、打包清单、预算汇总与时间线冲突提示") {
+                        showTripPlanner = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -666,6 +719,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showRadix) { RadixView() }
             .sheet(isPresented: $showBreathing) { BreathingView() }
             .sheet(isPresented: $showReading) { ReadingView() }
+            .sheet(isPresented: $showMagneticGrid) { MagneticGridView() }
+            .sheet(isPresented: $showAISearchDesk) { AISearchDeskView() }
+            .sheet(isPresented: $showEmotionTone) { EmotionToneView() }
+            .sheet(isPresented: $showHabitPact) { HabitPactView() }
+            .sheet(isPresented: $showAPIContractLab) { APIContractLabView() }
+            .sheet(isPresented: $showShortcutFlow) { ShortcutFlowView() }
+            .sheet(isPresented: $showDashBoardForge) { DashBoardForgeView() }
+            .sheet(isPresented: $showDecisionMatrix) { DecisionMatrixView() }
+            .sheet(isPresented: $showTemplateEngine) { TemplateEngineView() }
+            .sheet(isPresented: $showTripPlanner) { TripPlannerView() }
         }
     }
 

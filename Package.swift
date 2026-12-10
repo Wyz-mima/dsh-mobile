@@ -255,7 +255,27 @@ let package = Package(
                 "Services/BreathingCore.swift",
                 "Views/BreathingView.swift",
                 "Services/ReadingCore.swift",
-                "Views/ReadingView.swift"
+                "Views/ReadingView.swift",
+                "Services/MagneticGridCore.swift",
+                "Views/MagneticGridView.swift",
+                "Services/AISearchDeskCore.swift",
+                "Views/AISearchDeskView.swift",
+                "Services/EmotionToneCore.swift",
+                "Views/EmotionToneView.swift",
+                "Services/HabitPactCore.swift",
+                "Views/HabitPactView.swift",
+                "Services/APIContractLabCore.swift",
+                "Views/APIContractLabView.swift",
+                "Services/ShortcutFlowCore.swift",
+                "Views/ShortcutFlowView.swift",
+                "Services/DashBoardForgeCore.swift",
+                "Views/DashBoardForgeView.swift",
+                "Services/DecisionMatrixCore.swift",
+                "Views/DecisionMatrixView.swift",
+                "Services/TemplateEngineCore.swift",
+                "Views/TemplateEngineView.swift",
+                "Services/TripPlannerCore.swift",
+                "Views/TripPlannerView.swift"
             ]
         )
     ]
