@@ -291,7 +291,7 @@ final class JSONWorkbenchCore: ObservableObject {
                                           nested: inout [String]) -> String {
         var lines: [String] = ["struct \(name): Codable {"]
         for key in dict.keys.sorted() {
-            let property = jsonWorkbenchPropertyName(from: key)
+            let property = jsonWorkbenchPropertyName(key)
             let type = jsonWorkbenchSwiftType(for: dict[key] ?? NSNull(),
                                               propertyName: key,
                                               nested: &nested)

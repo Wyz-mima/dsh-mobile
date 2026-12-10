@@ -611,7 +611,7 @@ final class MeditationTimerCore: ObservableObject {
         sampleRate: Int,
         duration: Double
     ) -> Data {
-        let sampleCount = max(1, Int(sampleRate * duration))
+        let sampleCount = max(1, Int(Double(sampleRate) * duration))
         var data = Data()
         data.append(contentsOf: Array("RIFF".utf8))
         appendLE32(36 + sampleCount * 2, to: &data)
