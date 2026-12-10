@@ -235,7 +235,27 @@ let package = Package(
                 "Services/PodcastCore.swift",
                 "Views/PodcastView.swift",
                 "Services/ParallaxGalleryCore.swift",
-                "Views/ParallaxGalleryView.swift"
+                "Views/ParallaxGalleryView.swift",
+                "Services/SudokuCore.swift",
+                "Views/SudokuView.swift",
+                "Services/FlashcardStore.swift",
+                "Views/FlashcardView.swift",
+                "Services/LinkedNotesCore.swift",
+                "Views/LinkedNotesView.swift",
+                "Services/WeeklyReportCore.swift",
+                "Views/WeeklyReportView.swift",
+                "Services/StopwatchCore.swift",
+                "Views/StopwatchView.swift",
+                "Services/WorldClockCore.swift",
+                "Views/WorldClockView.swift",
+                "Services/MorseCore.swift",
+                "Views/MorseView.swift",
+                "Services/RadixCore.swift",
+                "Views/RadixView.swift",
+                "Services/BreathingCore.swift",
+                "Views/BreathingView.swift",
+                "Services/ReadingCore.swift",
+                "Views/ReadingView.swift"
             ]
         )
     ]

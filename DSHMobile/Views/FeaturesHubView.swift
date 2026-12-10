@@ -94,6 +94,16 @@ struct FeaturesHubView: View {
     @State private var showDocScan = false
     @State private var showPodcast = false
     @State private var showParallax = false
+    @State private var showSudoku = false
+    @State private var showFlashcard = false
+    @State private var showNotes = false
+    @State private var showWeekly = false
+    @State private var showStopwatch = false
+    @State private var showWorldClock = false
+    @State private var showMorse = false
+    @State private var showRadix = false
+    @State private var showBreathing = false
+    @State private var showReading = false
 
     var body: some View {
         NavigationStack {
@@ -500,6 +510,49 @@ struct FeaturesHubView: View {
                         showParallax = true
                     }
                 }
+
+                Section("灵感工坊·续") {
+                    hubRow(icon: "square.grid.3x3.fill", color: .indigo, title: "数独解谜器",
+                           desc: "三档难度、冲突检测、提示撤销与计时续玩") {
+                        showSudoku = true
+                    }
+                    hubRow(icon: "rectangle.on.rectangle.angled", color: .blue, title: "抽认卡学习",
+                           desc: "翻转卡片、艾宾浩斯间隔重复、卡组导入导出") {
+                        showFlashcard = true
+                    }
+                    hubRow(icon: "link", color: .purple, title: "双链笔记",
+                           desc: "[[双链]]跳转、反向链接、轻量 Markdown 与搜索") {
+                        showNotes = true
+                    }
+                    hubRow(icon: "doc.badge.gearshape", color: .green, title: "AI 周报工作台",
+                           desc: "工作条目汇总、结构化周报与 AI 润色") {
+                        showWeekly = true
+                    }
+                    hubRow(icon: "stopwatch", color: .orange, title: "秒表计时实验室",
+                           desc: "高精度秒表计圈、自定义倒计时与历史") {
+                        showStopwatch = true
+                    }
+                    hubRow(icon: "globe", color: .cyan, title: "世界时钟",
+                           desc: "全球城市实时时间、时差昼夜与时区换算") {
+                        showWorldClock = true
+                    }
+                    hubRow(icon: "dot.radiowaves.left.and.right", color: .red, title: "摩斯电码工具",
+                           desc: "编解码、节奏播放与完整码表查询") {
+                        showMorse = true
+                    }
+                    hubRow(icon: "number", color: .mint, title: "进制转换大师",
+                           desc: "二八十十六进制互转、Unicode 码点、位运算演示") {
+                        showRadix = true
+                    }
+                    hubRow(icon: "wind", color: .teal, title: "呼吸引导",
+                           desc: "4-7-8/箱式呼吸动画引导与会话统计") {
+                        showBreathing = true
+                    }
+                    hubRow(icon: "book.fill", color: .brown, title: "阅读追踪器",
+                           desc: "书架管理、阅读进度统计与月度目标") {
+                        showReading = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -603,6 +656,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showDocScan) { DocScanView() }
             .sheet(isPresented: $showPodcast) { PodcastView() }
             .sheet(isPresented: $showParallax) { ParallaxGalleryView() }
+            .sheet(isPresented: $showSudoku) { SudokuView() }
+            .sheet(isPresented: $showFlashcard) { FlashcardView() }
+            .sheet(isPresented: $showNotes) { LinkedNotesView() }
+            .sheet(isPresented: $showWeekly) { WeeklyReportView() }
+            .sheet(isPresented: $showStopwatch) { StopwatchView() }
+            .sheet(isPresented: $showWorldClock) { WorldClockView() }
+            .sheet(isPresented: $showMorse) { MorseView() }
+            .sheet(isPresented: $showRadix) { RadixView() }
+            .sheet(isPresented: $showBreathing) { BreathingView() }
+            .sheet(isPresented: $showReading) { ReadingView() }
         }
     }
 
