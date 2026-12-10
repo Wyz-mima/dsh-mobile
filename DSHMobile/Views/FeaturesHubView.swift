@@ -114,6 +114,15 @@ struct FeaturesHubView: View {
     @State private var showDecisionMatrix = false
     @State private var showTemplateEngine = false
     @State private var showTripPlanner = false
+    @State private var showVoiceNotes = false
+    @State private var showPasswordForge = false
+    @State private var showMarkdownStudio = false
+    @State private var showMeditationTimer = false
+    @State private var showUnitMaster = false
+    @State private var showMemoryAlbum = false
+    @State private var showJSONWorkbench = false
+    @State private var showDailyInspire = false
+    @State private var showFocusStats = false
 
     var body: some View {
         NavigationStack {
@@ -606,6 +615,45 @@ struct FeaturesHubView: View {
                         showTripPlanner = true
                     }
                 }
+
+                Section("round9 续·新能力") {
+                    hubRow(icon: "mic.circle", color: .red, title: "语音速记本",
+                           desc: "语音转文字速记、编辑整理、标签检索与导出") {
+                        showVoiceNotes = true
+                    }
+                    hubRow(icon: "key.fill", color: .green, title: "高级密码生成器",
+                           desc: "可配置随机密码、熵值强度、口令短语与批量生成") {
+                        showPasswordForge = true
+                    }
+                    hubRow(icon: "doc.text", color: .blue, title: "Markdown 写作台",
+                           desc: "实时预览、大纲跳转、字数统计与多文档管理") {
+                        showMarkdownStudio = true
+                    }
+                    hubRow(icon: "figure.mind.and.body", color: .purple, title: "正念冥想计时",
+                           desc: "冥想计时、呼吸引导、背景音与心情会话统计") {
+                        showMeditationTimer = true
+                    }
+                    hubRow(icon: "ruler", color: .orange, title: "科学单位换算大师",
+                           desc: "11 类物理单位、自定义公式、批量换算表与历史") {
+                        showUnitMaster = true
+                    }
+                    hubRow(icon: "photo.stack", color: .pink, title: "回忆相册",
+                           desc: "按时间线组织回忆、那年今天回顾与心情地点标记") {
+                        showMemoryAlbum = true
+                    }
+                    hubRow(icon: "curlybraces", color: .cyan, title: "JSON 工作台",
+                           desc: "美化校验、转 Swift 模型、keypath 查询与树形浏览") {
+                        showJSONWorkbench = true
+                    }
+                    hubRow(icon: "lightbulb.fill", color: .yellow, title: "每日灵感卡",
+                           desc: "每日一签、分类语录库、心情匹配与 AI 定制灵感") {
+                        showDailyInspire = true
+                    }
+                    hubRow(icon: "chart.bar.fill", color: .indigo, title: "专注统计看板",
+                           desc: "专注会话记录、分类占比、时段热力与目标达成率") {
+                        showFocusStats = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -729,6 +777,15 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showDecisionMatrix) { DecisionMatrixView() }
             .sheet(isPresented: $showTemplateEngine) { TemplateEngineView() }
             .sheet(isPresented: $showTripPlanner) { TripPlannerView() }
+            .sheet(isPresented: $showVoiceNotes) { VoiceNotesView() }
+            .sheet(isPresented: $showPasswordForge) { PasswordForgeView() }
+            .sheet(isPresented: $showMarkdownStudio) { MarkdownStudioView() }
+            .sheet(isPresented: $showMeditationTimer) { MeditationTimerView() }
+            .sheet(isPresented: $showUnitMaster) { UnitMasterView() }
+            .sheet(isPresented: $showMemoryAlbum) { MemoryAlbumView() }
+            .sheet(isPresented: $showJSONWorkbench) { JSONWorkbenchView() }
+            .sheet(isPresented: $showDailyInspire) { DailyInspireView() }
+            .sheet(isPresented: $showFocusStats) { FocusStatsView() }
         }
     }
 

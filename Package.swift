@@ -275,7 +275,25 @@ let package = Package(
                 "Services/TemplateEngineCore.swift",
                 "Views/TemplateEngineView.swift",
                 "Services/TripPlannerCore.swift",
-                "Views/TripPlannerView.swift"
+                "Views/TripPlannerView.swift",
+                "Services/VoiceNotesCore.swift",
+                "Views/VoiceNotesView.swift",
+                "Services/PasswordForgeCore.swift",
+                "Views/PasswordForgeView.swift",
+                "Services/MarkdownStudioCore.swift",
+                "Views/MarkdownStudioView.swift",
+                "Services/MeditationTimerCore.swift",
+                "Views/MeditationTimerView.swift",
+                "Services/UnitMasterCore.swift",
+                "Views/UnitMasterView.swift",
+                "Services/MemoryAlbumCore.swift",
+                "Views/MemoryAlbumView.swift",
+                "Services/JSONWorkbenchCore.swift",
+                "Views/JSONWorkbenchView.swift",
+                "Services/DailyInspireCore.swift",
+                "Views/DailyInspireView.swift",
+                "Services/FocusStatsCore.swift",
+                "Views/FocusStatsView.swift"
             ]
         )
     ]
