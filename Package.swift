@@ -215,7 +215,17 @@ let package = Package(
                 "Services/ColorHarmonyCore.swift",
                 "Views/ColorHarmonyView.swift",
                 "Services/CalendarSubscriberCore.swift",
-                "Views/CalendarSubscriberView.swift"
+                "Views/CalendarSubscriberView.swift",
+                "Services/HapticLabCore.swift",
+                "Views/HapticLabView.swift",
+                "Services/DocSummarizerCore.swift",
+                "Views/DocSummarizerView.swift",
+                "Services/AlgorithmLabCore.swift",
+                "Views/AlgorithmLabView.swift",
+                "Services/BarcodeStudioCore.swift",
+                "Views/BarcodeStudioView.swift",
+                "Services/MoodPaletteCore.swift",
+                "Views/MoodPaletteView.swift"
             ]
         )
     ]

@@ -84,6 +84,11 @@ struct FeaturesHubView: View {
     @State private var showAnnotation = false
     @State private var showColorHarmony = false
     @State private var showCalendarSub = false
+    @State private var showHapticLab = false
+    @State private var showDocSum = false
+    @State private var showAlgorithmLab = false
+    @State private var showBarcode = false
+    @State private var showMoodPalette = false
 
     var body: some View {
         NavigationStack {
@@ -447,6 +452,29 @@ struct FeaturesHubView: View {
                         showHealthInsights = true
                     }
                 }
+
+                Section("灵感实验室") {
+                    hubRow(icon: "waveform.path.ecg.rectangle", color: .purple, title: "触感编排实验室",
+                           desc: "CoreHaptics 自定义震动序列设计、预设触感与时间轴编辑") {
+                        showHapticLab = true
+                    }
+                    hubRow(icon: "doc.text.magnifyingglass", color: .blue, title: "文档摘要工作台",
+                           desc: "本地抽取式摘要、要点提取与关键词，可选 AI 增强") {
+                        showDocSum = true
+                    }
+                    hubRow(icon: "arrow.triangle.swap", color: .orange, title: "算法可视化实验室",
+                           desc: "冒泡/快排等排序步骤动画、单步回放与复杂度说明") {
+                        showAlgorithmLab = true
+                    }
+                    hubRow(icon: "barcode.viewfinder", color: .green, title: "条码工坊",
+                           desc: "生成二维码/条形码、扫码解码、历史与分享") {
+                        showBarcode = true
+                    }
+                    hubRow(icon: "paintpalette", color: .pink, title: "情绪调色盘",
+                           desc: "8 种情绪记录、色彩色卡、趋势统计与温和建议") {
+                        showMoodPalette = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -540,6 +568,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showAnnotation) { AnnotationWorkbenchView() }
             .sheet(isPresented: $showColorHarmony) { ColorHarmonyView() }
             .sheet(isPresented: $showCalendarSub) { CalendarSubscriberView() }
+            .sheet(isPresented: $showHapticLab) { HapticLabView() }
+            .sheet(isPresented: $showDocSum) { DocSummarizerView() }
+            .sheet(isPresented: $showAlgorithmLab) { AlgorithmLabView() }
+            .sheet(isPresented: $showBarcode) { BarcodeStudioView() }
+            .sheet(isPresented: $showMoodPalette) { MoodPaletteView() }
         }
     }
 
