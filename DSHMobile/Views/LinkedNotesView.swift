@@ -299,7 +299,6 @@ private struct LinkedNoteEditorView: View {
         func flushPlain() {
             guard !plain.isEmpty else { return }
             var piece = AttributedString(plain)
-            if bold { piece.inlinePresentationIntent = InlinePresentationIntent.strong }
             result += piece
             plain = ""
         }
@@ -318,7 +317,6 @@ private struct LinkedNoteEditorView: View {
                             let encoded = title.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
                             link.link = URL(string: "linkednotes://open?title=" + encoded)
                             link.foregroundColor = .blue
-                            if bold { link.inlinePresentationIntent = InlinePresentationIntent.strong }
                             result += link
                         }
                         i = j + 2

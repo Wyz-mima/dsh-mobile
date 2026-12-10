@@ -747,7 +747,7 @@ private extension View {
 
 private extension Color {
     init(hexColor: String) {
-        let clean = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        let clean = hexColor.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var value: UInt64 = 0
         Scanner(string: clean).scanHexInt64(&value)
         let a, r, g, b: UInt64
