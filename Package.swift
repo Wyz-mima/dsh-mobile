@@ -238,7 +238,7 @@ let package = Package(
                 "Views/ParallaxGalleryView.swift",
                 "Services/SudokuCore.swift",
                 "Views/SudokuView.swift",
-                "Services/FlashcardStore.swift",
+                "Services/FlashcardCore.swift",
                 "Views/FlashcardView.swift",
                 "Services/LinkedNotesCore.swift",
                 "Views/LinkedNotesView.swift",
