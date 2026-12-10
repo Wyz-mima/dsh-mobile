@@ -274,17 +274,32 @@ struct DocScanView: View {
     // MARK: 命中高亮
 
     private func highlight(_ text: String) -> AttributedString {
-        var attributed = AttributedString(text)
         let key = keyword.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !key.isEmpty else { return attributed }
+        guard !key.isEmpty else { return AttributedString(text) }
 
-        var searchRange = attributed.startIndex..<attributed.endIndex
-        while let found = attributed.range(of: key, options: [.caseInsensitive], range: searchRange) {
-            attributed[found].foregroundColor = .orange
-            attributed[found].backgroundColor = .yellow.opacity(0.35)
-            searchRange = found.upperBound..<attributed.endIndex
+        // 用 NSString 逐段定位命中区间，重建 AttributedString，规避 AttributedString.range API 差异
+        var result = AttributedString()
+        var pos = 0
+        let ns = text as NSString
+        while pos < ns.length {
+            let remaining = ns.substring(from: pos)
+            let hit = remaining.range(of: key, options: [.caseInsensitive])
+            if let hit {
+                let start = pos + remaining.distance(from: remaining.startIndex, to: hit.lowerBound)
+                let end = pos + remaining.distance(from: remaining.startIndex, to: hit.upperBound)
+                let plain = AttributedString(ns.substring(with: NSRange(location: pos, length: start - pos)))
+                result.append(plain)
+                var marked = AttributedString(ns.substring(with: NSRange(location: start, length: end - start)))
+                marked.foregroundColor = .orange
+                marked.backgroundColor = .yellow.opacity(0.35)
+                result.append(marked)
+                pos = end
+            } else {
+                result.append(AttributedString(ns.substring(from: pos)))
+                break
+            }
         }
-        return attributed
+        return result
     }
 
     private func isHit(_ document: DocScanDocument) -> Bool {

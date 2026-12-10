@@ -225,7 +225,17 @@ let package = Package(
                 "Services/BarcodeStudioCore.swift",
                 "Views/BarcodeStudioView.swift",
                 "Services/MoodPaletteCore.swift",
-                "Views/MoodPaletteView.swift"
+                "Views/MoodPaletteView.swift",
+                "Services/GitGraphCore.swift",
+                "Views/GitGraphView.swift",
+                "Services/PromptDuelCore.swift",
+                "Views/PromptDuelView.swift",
+                "Services/DocScanCore.swift",
+                "Views/DocScanView.swift",
+                "Services/PodcastCore.swift",
+                "Views/PodcastView.swift",
+                "Services/ParallaxGalleryCore.swift",
+                "Views/ParallaxGalleryView.swift"
             ]
         )
     ]

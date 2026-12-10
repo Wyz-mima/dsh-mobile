@@ -386,7 +386,7 @@ struct HapticTimeline: View {
         let rect = CGRect(x: x, y: 13, width: barWidth, height: 34)
         let fillColor: Color = event.kind == .transient ? .orange : .teal
         Path { path in
-            path.addRoundedRect(in: rect, cornerWidth: 4, cornerHeight: 4)
+            path.addRoundedRect(in: rect, cornerSize: CGSize(width: 4, height: 4))
         }
         .fill(fillColor)
         .opacity(0.9)

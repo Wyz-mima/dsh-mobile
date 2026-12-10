@@ -89,6 +89,11 @@ struct FeaturesHubView: View {
     @State private var showAlgorithmLab = false
     @State private var showBarcode = false
     @State private var showMoodPalette = false
+    @State private var showGitGraph = false
+    @State private var showPromptDuel = false
+    @State private var showDocScan = false
+    @State private var showPodcast = false
+    @State private var showParallax = false
 
     var body: some View {
         NavigationStack {
@@ -474,6 +479,26 @@ struct FeaturesHubView: View {
                            desc: "8 种情绪记录、色彩色卡、趋势统计与温和建议") {
                         showMoodPalette = true
                     }
+                    hubRow(icon: "point.3.connected.trianglepath.dotted", color: .indigo, title: "Git 提交图演练场",
+                           desc: "提交 DAG 可视化、分支泳道与命令速查") {
+                        showGitGraph = true
+                    }
+                    hubRow(icon: "bolt.horizontal", color: .yellow, title: "提示词对战",
+                           desc: "两个提示词同题 PK、投票评分与胜率统计") {
+                        showPromptDuel = true
+                    }
+                    hubRow(icon: "doc.viewfinder", color: .blue, title: "文档扫描台",
+                           desc: "相册选图本地 OCR 识别、全文搜索与 Markdown 导出") {
+                        showDocScan = true
+                    }
+                    hubRow(icon: "headphones.circle", color: .purple, title: "音频播客盒",
+                           desc: "音频播放队列、倍速、睡眠定时与播放历史") {
+                        showPodcast = true
+                    }
+                    hubRow(icon: "rectangle.3.group", color: .teal, title: "视差画廊",
+                           desc: "3D 卡片堆叠、拖拽视差、弹簧回弹与主题切换") {
+                        showParallax = true
+                    }
                 }
             }
             .navigationTitle("新功能")
@@ -573,6 +598,11 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showAlgorithmLab) { AlgorithmLabView() }
             .sheet(isPresented: $showBarcode) { BarcodeStudioView() }
             .sheet(isPresented: $showMoodPalette) { MoodPaletteView() }
+            .sheet(isPresented: $showGitGraph) { GitGraphLabView() }
+            .sheet(isPresented: $showPromptDuel) { PromptDuelView() }
+            .sheet(isPresented: $showDocScan) { DocScanView() }
+            .sheet(isPresented: $showPodcast) { PodcastView() }
+            .sheet(isPresented: $showParallax) { ParallaxGalleryView() }
         }
     }
 

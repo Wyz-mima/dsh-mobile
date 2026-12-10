@@ -178,7 +178,10 @@ struct BarcodeStudioView: View {
             }
 
             if let image = generatedImage {
-                ShareLink(item: image) {
+                ShareLink(
+                    item: image.pngData() ?? Data(),
+                    preview: SharePreview("条码图片", image: Image(uiImage: image))
+                ) {
                     Label("分享图片", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
                         .padding()
