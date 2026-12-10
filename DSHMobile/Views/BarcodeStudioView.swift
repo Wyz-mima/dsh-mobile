@@ -178,7 +178,7 @@ struct BarcodeStudioView: View {
             }
 
             if let image = generatedImage {
-                ShareLink(item: ShareableBarcodeImage(image: image)) {
+                ShareLink(item: image) {
                     Label("分享图片", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -295,9 +295,9 @@ struct BarcodeStudioView: View {
         guard let item else { return }
         Task {
             do {
-                // loadTransferable 返回非 Optional 的 Data，失败时抛错
-                let data = try await item.loadTransferable(type: Data.self)
-                guard let image = UIImage(data: data) else {
+                // loadTransferable 返回 Data?，需解包
+                guard let data = try await item.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else {
                     await MainActor.run {
                         alertMessage = "无法读取所选图片"
                         showingAlert = true

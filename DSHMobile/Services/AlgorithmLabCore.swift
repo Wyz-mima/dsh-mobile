@@ -173,7 +173,7 @@ final class AlgorithmLabCore: ObservableObject {
             id += 1
         }
 
-        emit(note: "初始数组：\(format(input))")
+        emit(note: "初始数组：\(input.map { String($0) }.joined(separator: " "))")
         let n = arr.count
         if n >= 2 {
             for i in 0..<(n - 1) {
@@ -215,7 +215,7 @@ final class AlgorithmLabCore: ObservableObject {
             id += 1
         }
 
-        emit(note: "初始数组：\(format(input))")
+        emit(note: "初始数组：\(input.map { String($0) }.joined(separator: " "))")
         let n = arr.count
         if n >= 2 {
             for i in 0..<(n - 1) {
@@ -257,7 +257,7 @@ final class AlgorithmLabCore: ObservableObject {
             id += 1
         }
 
-        emit(note: "初始数组：\(format(input))")
+        emit(note: "初始数组：\(input.map { String($0) }.joined(separator: " "))")
         let n = arr.count
         if n >= 2 {
             for i in 1..<n {
@@ -334,7 +334,7 @@ final class AlgorithmLabCore: ObservableObject {
             quick(i + 1, high)
         }
 
-        emit(note: "初始数组：\(format(input))")
+        emit(note: "初始数组：\(input.map { String($0) }.joined(separator: " "))")
         if !arr.isEmpty { quick(0, arr.count - 1) }
         sorted = Array(arr.indices)
         emit(note: "排序完成")

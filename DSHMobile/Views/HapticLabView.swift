@@ -366,14 +366,7 @@ struct HapticTimeline: View {
                         }
                     }.stroke(Color.gray.opacity(0.25), lineWidth: 1)
                     ForEach(events) { event in
-                        let x = CGFloat(event.time / totalDuration) * (width - 8) + 4
-                        let barWidth = max(
-                            CGFloat(max(event.duration, 0.08) / totalDuration) * (width - 8), 5)
-                        Path { path in
-                            path.addRoundedRect(
-                                in: CGRect(x: x, y: 13, width: barWidth, height: 34),
-                                cornerWidth: 4, cornerHeight: 4)
-                        }.fill(event.kind == .transient ? Color.orange : Color.teal).opacity(0.9)
+                        eventBar(event, width: width)
                     }
                 }
             }.frame(height: 60)
@@ -383,6 +376,20 @@ struct HapticTimeline: View {
                 Text(String(format: "%.2fs", totalDuration))
             }.font(.caption2).foregroundStyle(.secondary)
         }
+    }
+
+    @ViewBuilder
+    private func eventBar(_ event: HapticEvent, width: CGFloat) -> some View {
+        let x = CGFloat(event.time / totalDuration) * (width - 8) + 4
+        let barWidth = max(
+            CGFloat(max(event.duration, 0.08) / totalDuration) * (width - 8), 5)
+        let rect = CGRect(x: x, y: 13, width: barWidth, height: 34)
+        let fillColor: Color = event.kind == .transient ? .orange : .teal
+        Path { path in
+            path.addRoundedRect(in: rect, cornerWidth: 4, cornerHeight: 4)
+        }
+        .fill(fillColor)
+        .opacity(0.9)
     }
 }
 
