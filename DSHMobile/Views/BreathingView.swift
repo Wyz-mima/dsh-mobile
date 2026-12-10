@@ -13,7 +13,7 @@ struct BreathingView: View {
             TabView(selection: $tab) {
                 PracticePanel(core: core, circleScale: $circleScale).tag(0)
                 MethodPanel(core: core).tag(1)
-                HistoryPanel(core: core).tag(2)
+                BreathingHistoryPanel(core: core).tag(2)
             }
             .navigationTitle("呼吸引导")
             .navigationBarTitleDisplayMode(.inline)
@@ -350,7 +350,7 @@ struct MethodPanel: View {
 }
 
 // MARK: - 历史面板
-struct HistoryPanel: View {
+struct BreathingHistoryPanel: View {
     @ObservedObject var core: BreathingCore
 
     var body: some View {

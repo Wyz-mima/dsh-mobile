@@ -126,7 +126,7 @@ private struct BookRowView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color(hex: book.coverHex))
+                    .fill(Color(hexColor: book.coverHex))
                     .frame(width: 52, height: 70)
                     .overlay {
                         Text(book.title)
@@ -149,7 +149,7 @@ private struct BookRowView: View {
                             .font(.caption2.weight(.semibold))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3)
-                            .background(Color(hex: book.coverHex).opacity(0.18))
+                            .background(Color(hexColor: book.coverHex).opacity(0.18))
                             .clipShape(Capsule())
                         Text(book.category)
                             .font(.caption2)
@@ -168,7 +168,7 @@ private struct BookRowView: View {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color(.systemGray5))
-                        Capsule().fill(Color(hex: book.coverHex))
+                        Capsule().fill(Color(hexColor: book.coverHex))
                             .frame(width: geo.size.width * CGFloat(book.progress))
                     }
                 }
@@ -517,7 +517,7 @@ private struct BookEditSheet: View {
                                 VStack(spacing: 4) {
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 8)
-                                            .fill(Color(hex: option.hex))
+                                            .fill(Color(hexColor: option.hex))
                                         if draft.coverHex == option.hex {
                                             Image(systemName: "checkmark")
                                                 .foregroundStyle(.white)
@@ -746,7 +746,7 @@ private extension View {
 }
 
 private extension Color {
-    init(hex: String) {
+    init(hexColor: String) {
         let clean = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var value: UInt64 = 0
         Scanner(string: clean).scanHexInt64(&value)

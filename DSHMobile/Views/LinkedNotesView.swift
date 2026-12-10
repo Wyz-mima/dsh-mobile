@@ -244,8 +244,7 @@ private struct LinkedNoteEditorView: View {
 
     // 轻量 Markdown：标题 / 加粗 / 列表 / 代码块 / 可点击双链
     // 全程分段重建 AttributedString，规避 SDK 中 range 签名差异
-    @ViewBuilder
-    private func renderedBody(_ text: String) -> some View {
+    private func parseBlocks(_ text: String) -> [MBlock] {
         let lines = text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         var blocks: [MBlock] = []
         var codeLines: [String] = []
@@ -259,6 +258,12 @@ private struct LinkedNoteEditorView: View {
             if inCode { codeLines.append(line) } else { blocks.append(.line(line)) }
         }
         if inCode { blocks.append(.code(codeLines.joined(separator: "\n"))) }
+        return blocks
+    }
+
+    @ViewBuilder
+    private func renderedBody(_ text: String) -> some View {
+        let blocks = parseBlocks(text)
         VStack(alignment: .leading, spacing: 8) {
             ForEach(blocks.indices, id: \.self) { index in
                 switch blocks[index] {
@@ -294,7 +299,7 @@ private struct LinkedNoteEditorView: View {
         func flushPlain() {
             guard !plain.isEmpty else { return }
             var piece = AttributedString(plain)
-            if bold { piece.inlinePresentationIntent = .strong }
+            if bold { piece.inlinePresentationIntent = InlinePresentationIntent.strong }
             result += piece
             plain = ""
         }
@@ -313,7 +318,7 @@ private struct LinkedNoteEditorView: View {
                             let encoded = title.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
                             link.link = URL(string: "linkednotes://open?title=" + encoded)
                             link.foregroundColor = .blue
-                            if bold { link.inlinePresentationIntent = .strong }
+                            if bold { link.inlinePresentationIntent = InlinePresentationIntent.strong }
                             result += link
                         }
                         i = j + 2

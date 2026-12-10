@@ -262,8 +262,8 @@ struct MorseView: View {
             UIImpactFeedbackGenerator(style: style).impactOccurred()
         }
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: max(0.01, beat.duration), repeats: false) { [weak self] _ in
-            DispatchQueue.main.async { self?.scheduleNextBeat() }
+        timer = Timer.scheduledTimer(withTimeInterval: max(0.01, beat.duration), repeats: false) { _ in
+            DispatchQueue.main.async { self.scheduleNextBeat() }
         }
     }
 
