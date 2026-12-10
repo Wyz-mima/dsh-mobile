@@ -571,16 +571,21 @@ final class UnitMasterCore: ObservableObject {
         let units = UnitMasterCatalog.units(for: storedCategory)
         let defaultFrom = defaults.string(forKey: kFrom)
         let defaultTo = defaults.string(forKey: kTo)
-        fromUnitID = units.contains(where: { $0.id == defaultFrom }) ? (defaultFrom ?? storedCategory.defaultUnitID) : storedCategory.defaultUnitID
-        toUnitID = units.contains(where: { $0.id == defaultTo }) ? (defaultTo ?? units.first(where: { $0.id != fromUnitID })?.id ?? storedCategory.defaultUnitID) : (units.first(where: { $0.id != fromUnitID })?.id ?? storedCategory.defaultUnitID)
+        let resolvedFrom = units.contains(where: { $0.id == defaultFrom }) ? (defaultFrom ?? storedCategory.defaultUnitID) : storedCategory.defaultUnitID
+        let fallbackTo = units.first(where: { $0.id != resolvedFrom })?.id ?? storedCategory.defaultUnitID
+        let resolvedTo = units.contains(where: { $0.id == defaultTo }) ? (defaultTo ?? fallbackTo) : fallbackTo
+        fromUnitID = resolvedFrom
+        toUnitID = resolvedTo
         inputText = defaults.string(forKey: kInput) ?? "1"
         history = defaults.loadJSON([UnitMasterHistoryEntry].self, key: kHistory) ?? []
+        let resolvedFormulas: [UnitMasterFormula]
         if let storedFormulas = defaults.loadJSON([UnitMasterFormula].self, key: kFormulas) {
-            formulas = storedFormulas
+            resolvedFormulas = storedFormulas
         } else {
-            formulas = UnitMasterCatalog.formulaPresets
-            defaults.set(try? JSONEncoder().encode(formulas), forKey: kFormulas)
+            resolvedFormulas = UnitMasterCatalog.formulaPresets
+            defaults.set(try? JSONEncoder().encode(resolvedFormulas), forKey: kFormulas)
         }
+        formulas = resolvedFormulas
         batchText = defaults.string(forKey: kBatchText) ?? "1\n10\n100\n1000"
         let batchUnits = units
         let storedBatchSource = defaults.string(forKey: kBatchSource)

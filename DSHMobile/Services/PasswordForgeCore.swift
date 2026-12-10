@@ -219,17 +219,16 @@ final class PasswordForgeCore: ObservableObject {
 
         let stored = UserDefaults.standard.loadJSON([PasswordForgeEntry].self, key: kHistory) ?? []
         let wasEncrypted = UserDefaults.standard.bool(forKey: kHistoryEncrypted)
+        // 先初始化全部存储属性，之后闭包才允许捕获 self
+        history = stored
+        batchResults = UserDefaults.standard.loadJSON([PasswordForgeEntry].self, key: kBatch) ?? []
         if wasEncrypted {
             history = stored.map { entry in
                 var copy = entry
                 copy.password = unseal(entry.password) ?? entry.password
                 return copy
             }
-        } else {
-            history = stored
         }
-
-        batchResults = UserDefaults.standard.loadJSON([PasswordForgeEntry].self, key: kBatch) ?? []
     }
 
     // MARK: - 配置修改（带边界约束）
