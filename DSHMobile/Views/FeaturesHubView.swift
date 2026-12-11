@@ -133,6 +133,16 @@ struct FeaturesHubView: View {
     @State private var showMergeConflictResolver = false
     @State private var showPDFStudio = false
     @State private var showAppIconStudio = false
+    @State private var showBrewTimer = false
+    @State private var showRecipeBox = false
+    @State private var showArtQR = false
+    @State private var showColorBlindLab = false
+    @State private var showWorldBuilder = false
+    @State private var showPoetryDeck = false
+    @State private var showMazeLab = false
+    @State private var showLunarCalendar = false
+    @State private var showMetronome = false
+    @State private var showPlaylistMaker = false
 
     var body: some View {
         NavigationStack {
@@ -707,6 +717,49 @@ struct FeaturesHubView: View {
                         showAppIconStudio = true
                     }
                 }
+
+                Section("round10 续·新能力") {
+                    hubRow(icon: "cup.and.saucer.fill", color: .brown, title: "咖啡手冲计时器",
+                           desc: "四种手冲方案分段注水、粉水比换算、冲煮日志与评分") {
+                        showBrewTimer = true
+                    }
+                    hubRow(icon: "book.closed.fill", color: .orange, title: "菜谱管理",
+                           desc: "菜谱库、分步做饭模式、购物清单合并与今天吃什么") {
+                        showRecipeBox = true
+                    }
+                    hubRow(icon: "qrcode", color: .indigo, title: "艺术二维码设计器",
+                           desc: "二维码矩阵采样、圆点渐变重绘、中心 Logo 与样式预设") {
+                        showArtQR = true
+                    }
+                    hubRow(icon: "eye.circle", color: .blue, title: "色觉模拟实验室",
+                           desc: "三类色盲模拟、WCAG 对比度判定、区分度诊断与无障碍报告") {
+                        showColorBlindLab = true
+                    }
+                    hubRow(icon: "book.journaled.fill", color: .purple, title: "小说世界观设定库",
+                           desc: "六类设定条目、关联高亮、事件时间线与 AI 设定生成") {
+                        showWorldBuilder = true
+                    }
+                    hubRow(icon: "character.book.closed.fill", color: .red, title: "诗词成语积累卡",
+                           desc: "诗词成语卡片、每日一签、翻面复习、填空挑战与 AI 赏析") {
+                        showPoetryDeck = true
+                    }
+                    hubRow(icon: "maze.fill", color: .green, title: "迷宫算法实验室",
+                           desc: "DFS/Kruskal/Prim 迷宫生成动画、BFS/A* 寻路与算法对比") {
+                        showMazeLab = true
+                    }
+                    hubRow(icon: "moon.circle.fill", color: .cyan, title: "农历节气日历",
+                           desc: "农历换算月历、24 节气、传统节日、干支生肖与黄历卡") {
+                        showLunarCalendar = true
+                    }
+                    hubRow(icon: "metronome", color: .mint, title: "音乐节拍器",
+                           desc: "BPM 调节、拍号重音、Tap Tempo、摆锤动画与渐快练习") {
+                        showMetronome = true
+                    }
+                    hubRow(icon: "music.note.list", color: .pink, title: "歌单与播放队列",
+                           desc: "歌单 CRUD、曲目排序、音乐库接入、智能歌单与统计") {
+                        showPlaylistMaker = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -849,6 +902,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showMergeConflictResolver) { MergeConflictResolverView() }
             .sheet(isPresented: $showPDFStudio) { PDFStudioView() }
             .sheet(isPresented: $showAppIconStudio) { AppIconStudioView() }
+            .sheet(isPresented: $showBrewTimer) { BrewTimerView() }
+            .sheet(isPresented: $showRecipeBox) { RecipeBoxView() }
+            .sheet(isPresented: $showArtQR) { ArtQRView() }
+            .sheet(isPresented: $showColorBlindLab) { ColorBlindLabView() }
+            .sheet(isPresented: $showWorldBuilder) { WorldBuilderView() }
+            .sheet(isPresented: $showPoetryDeck) { PoetryDeckView() }
+            .sheet(isPresented: $showMazeLab) { MazeLabView() }
+            .sheet(isPresented: $showLunarCalendar) { LunarCalendarView() }
+            .sheet(isPresented: $showMetronome) { MetronomeView() }
+            .sheet(isPresented: $showPlaylistMaker) { PlaylistMakerView() }
         }
     }
 

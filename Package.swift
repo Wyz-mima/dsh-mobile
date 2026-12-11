@@ -313,7 +313,27 @@ let package = Package(
                 "Services/PDFStudioCore.swift",
                 "Views/PDFStudioView.swift",
                 "Services/AppIconStudioCore.swift",
-                "Views/AppIconStudioView.swift"
+                "Views/AppIconStudioView.swift",
+                "Services/BrewTimerCore.swift",
+                "Views/BrewTimerView.swift",
+                "Services/RecipeBoxCore.swift",
+                "Views/RecipeBoxView.swift",
+                "Services/ArtQRCore.swift",
+                "Views/ArtQRView.swift",
+                "Services/ColorBlindLabCore.swift",
+                "Views/ColorBlindLabView.swift",
+                "Services/WorldBuilderCore.swift",
+                "Views/WorldBuilderView.swift",
+                "Services/PoetryDeckCore.swift",
+                "Views/PoetryDeckView.swift",
+                "Services/MazeLabCore.swift",
+                "Views/MazeLabView.swift",
+                "Services/LunarCalendarCore.swift",
+                "Views/LunarCalendarView.swift",
+                "Services/MetronomeCore.swift",
+                "Views/MetronomeView.swift",
+                "Services/PlaylistMakerCore.swift",
+                "Views/PlaylistMakerView.swift"
             ]
         )
     ]
