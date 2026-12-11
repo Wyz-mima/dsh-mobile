@@ -333,7 +333,27 @@ let package = Package(
                 "Services/MetronomeCore.swift",
                 "Views/MetronomeView.swift",
                 "Services/PlaylistMakerCore.swift",
-                "Views/PlaylistMakerView.swift"
+                "Views/PlaylistMakerView.swift",
+                "Views/GlassMaterialLabCore.swift",
+                "Views/GlassMaterialLabView.swift",
+                "Views/ToolBazaarLabCore.swift",
+                "Views/ToolBazaarLabView.swift",
+                "Views/MultimodalStudioCore.swift",
+                "Views/MultimodalStudioView.swift",
+                "Views/SleepRhythmLabCore.swift",
+                "Views/SleepRhythmLabView.swift",
+                "Views/SQLDojoCore.swift",
+                "Views/SQLDojoView.swift",
+                "Views/ShortcutFlowLabCore.swift",
+                "Views/ShortcutFlowLabView.swift",
+                "Views/ParticleFieldLabCore.swift",
+                "Views/ParticleFieldLabView.swift",
+                "Views/StreamRenderLabCore.swift",
+                "Views/StreamRenderLabView.swift",
+                "Views/LifeBalanceWheelCore.swift",
+                "Views/LifeBalanceWheelView.swift",
+                "Views/CodeHealthLabCore.swift",
+                "Views/CodeHealthLabView.swift"
             ]
         )
     ]

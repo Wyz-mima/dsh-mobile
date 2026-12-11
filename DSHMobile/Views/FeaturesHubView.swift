@@ -143,6 +143,16 @@ struct FeaturesHubView: View {
     @State private var showLunarCalendar = false
     @State private var showMetronome = false
     @State private var showPlaylistMaker = false
+    @State private var showGlassMaterialLab = false
+    @State private var showToolBazaarLab = false
+    @State private var showMultimodalStudio = false
+    @State private var showSleepRhythmLab = false
+    @State private var showSQLDojo = false
+    @State private var showShortcutFlowLab = false
+    @State private var showParticleFieldLab = false
+    @State private var showStreamRenderLab = false
+    @State private var showLifeBalanceWheel = false
+    @State private var showCodeHealthLab = false
 
     var body: some View {
         NavigationStack {
@@ -760,6 +770,49 @@ struct FeaturesHubView: View {
                         showPlaylistMaker = true
                     }
                 }
+
+                Section("round11 新能力") {
+                    hubRow(icon: "square.on.circle", color: .cyan, title: "液态玻璃材质实验室",
+                           desc: "厚度/折射/饱和度实时调节、拖拽折射高光、悬浮预览与预设保存") {
+                        showGlassMaterialLab = true
+                    }
+                    hubRow(icon: "bolt.circle.fill", color: .orange, title: "AI 工具市场",
+                           desc: "声明式工具目录、自然语言智能匹配、调用模拟、收藏与历史") {
+                        showToolBazaarLab = true
+                    }
+                    hubRow(icon: "rectangle.on.rectangle.angled", color: .purple, title: "多模态内容工作台",
+                           desc: "文字/图片/音频编排成简报、AI 综合分析、标签与 SEO 关键词") {
+                        showMultimodalStudio = true
+                    }
+                    hubRow(icon: "bed.double.fill", color: .indigo, title: "睡眠节奏实验室",
+                           desc: "睡眠时段记录、跨午夜时长、7 日柱状图与 AI 个性化建议") {
+                        showSleepRhythmLab = true
+                    }
+                    hubRow(icon: "terminal", color: .green, title: "SQL 道场",
+                           desc: "内置迷你 SQL 引擎、6 道闯关、自动判题与 AI 中文讲解") {
+                        showSQLDojo = true
+                    }
+                    hubRow(icon: "arrow.right.arrow.left.circle", color: .mint, title: "快捷指令编排预览",
+                           desc: "动作链可视化编排、参数编辑、模拟运行日志与 JSON 导出") {
+                        showShortcutFlowLab = true
+                    }
+                    hubRow(icon: "sparkles.rectangle.stack.fill", color: .blue, title: "粒子引力画布",
+                           desc: "Canvas 粒子场、拖拽引力/排斥、参数调节与快照存档") {
+                        showParticleFieldLab = true
+                    }
+                    hubRow(icon: "text.cursor", color: .red, title: "流式渲染实验室",
+                           desc: "打字机流式调试、暂停/打断/重放、Markdown 增量与吞吐统计") {
+                        showStreamRenderLab = true
+                    }
+                    hubRow(icon: "circle.circle.fill", color: .yellow, title: "人生平衡轮盘",
+                           desc: "8 维雷达评分、目标对比、失衡诊断与一周改进建议") {
+                        showLifeBalanceWheel = true
+                    }
+                    hubRow(icon: "heart.text.square.fill", color: .teal, title: "代码健康度体检站",
+                           desc: "行数/注释率/圈复杂度/重复检测、健康评分与 AI 点评") {
+                        showCodeHealthLab = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -912,6 +965,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showLunarCalendar) { LunarCalendarView() }
             .sheet(isPresented: $showMetronome) { MetronomeView() }
             .sheet(isPresented: $showPlaylistMaker) { PlaylistMakerView() }
+            .sheet(isPresented: $showGlassMaterialLab) { GlassMaterialLabView() }
+            .sheet(isPresented: $showToolBazaarLab) { ToolBazaarLabView() }
+            .sheet(isPresented: $showMultimodalStudio) { MultimodalStudioView() }
+            .sheet(isPresented: $showSleepRhythmLab) { SleepRhythmLabView() }
+            .sheet(isPresented: $showSQLDojo) { SQLDojoView() }
+            .sheet(isPresented: $showShortcutFlowLab) { ShortcutFlowLabView() }
+            .sheet(isPresented: $showParticleFieldLab) { ParticleFieldLabView() }
+            .sheet(isPresented: $showStreamRenderLab) { StreamRenderLabView() }
+            .sheet(isPresented: $showLifeBalanceWheel) { LifeBalanceWheelView() }
+            .sheet(isPresented: $showCodeHealthLab) { CodeHealthLabView() }
         }
     }
 
