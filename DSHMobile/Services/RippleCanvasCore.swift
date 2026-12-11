@@ -114,7 +114,7 @@ final class RippleCanvasStore: ObservableObject {
             lastDragPoint = point; lastDragAddDate = now; dragDidAdd = true
         }
     }
-    func handleDragEnd(at point: CGPoint, translation: CGPoint) {
+    func handleDragEnd(at point: CGPoint, translation: CGSize) {
         isDragging = false
         if suppressNextDragEnd {
             suppressNextDragEnd = false; dragDidAdd = false

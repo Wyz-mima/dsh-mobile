@@ -164,8 +164,8 @@ enum SGenTemplates {
 
     static let loginCard = SGenTemplate(
         name: "登录卡片", icon: "lock.shield",
-        config: SGenComponentConfig(kind: .vstack, text: "Welcome Back", padding: 24, cornerRadius: 16,
-                                    useBackground: true, backgroundColor: .blue, color: .blue, alignment: .center),
+        config: SGenComponentConfig(kind: .vstack, text: "Welcome Back", color: .blue, padding: 24, cornerRadius: 16,
+                                    useBackground: true, backgroundColor: .blue, alignment: .center),
         code: SGenCodeGenerator.wrap(body: [
             "VStack(spacing: 16) {", "    Image(systemName: \"lock.shield\")",
             "        .font(.largeTitle)", "        .foregroundStyle(.blue)",
@@ -180,7 +180,7 @@ enum SGenTemplates {
 
     static let settingsRow = SGenTemplate(
         name: "设置项行", icon: "gearshape.fill",
-        config: SGenComponentConfig(kind: .hstack, text: "Notifications", spacing: 12, alignment: .leading, padding: 12),
+        config: SGenComponentConfig(kind: .hstack, text: "Notifications", padding: 12, alignment: .leading, spacing: 12),
         code: SGenCodeGenerator.wrap(body: [
             "HStack(spacing: 12) {", "    Image(systemName: \"gearshape.fill\")", "        .foregroundStyle(.blue)",
             "    VStack(alignment: .leading, spacing: 2) {", "        Text(\"Notifications\")",
@@ -192,8 +192,8 @@ enum SGenTemplates {
 
     static let statCard = SGenTemplate(
         name: "统计卡", icon: "chart.bar.fill",
-        config: SGenComponentConfig(kind: .vstack, text: "Revenue", padding: 20, cornerRadius: 16,
-                                    useBackground: true, backgroundColor: .green, color: .green,
+        config: SGenComponentConfig(kind: .vstack, text: "Revenue", color: .green, padding: 20, cornerRadius: 16,
+                                    useBackground: true, backgroundColor: .green,
                                     alignment: .leading, spacing: 8),
         code: SGenCodeGenerator.wrap(body: [
             "VStack(alignment: .leading, spacing: 8) {", "    Text(\"Revenue\")",

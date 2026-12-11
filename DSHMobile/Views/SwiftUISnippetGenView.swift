@@ -172,7 +172,7 @@ struct SwiftUISnippetGenView: View {
             }
             if config.kind == .toggle { Toggle("默认开启", isOn: boundConfig(\.toggleOn)) }
             if config.kind == .slider {
-                labelled("初始值: \(config.sliderValue, specifier: "%.2f")") { Slider(value: boundConfig(\.sliderValue), in: 0...1) }
+                labelled("初始值: \(String(format: "%.2f", config.sliderValue))") { Slider(value: boundConfig(\.sliderValue), in: 0...1) }
             }
             if config.kind == .stepper {
                 labelled("初始值: \(config.stepperValue)") {
@@ -273,7 +273,7 @@ struct SwiftUISnippetGenView: View {
                 .lineLimit(2).truncationMode(.tail)
             HStack {
                 Text(snippet.createdAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption2).foregroundStyle(Color.tertiary)
+                    .font(.caption2).foregroundStyle(Color.secondary)
                 Spacer()
                 Button("载入") { templateCode = snippet.code }.font(.caption)
             }

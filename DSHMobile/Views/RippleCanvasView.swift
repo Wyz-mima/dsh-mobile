@@ -49,6 +49,7 @@ struct RippleCanvasView: View {
                         DragGesture(minimumDistance: 0)
                             .onChanged { store.handleDragChange(at: $0.location) }
                             .onEnded { store.handleDragEnd(at: $0.location, translation: $0.translation) }
+
                     )
                     .simultaneousGesture(
                         LongPressGesture(minimumDuration: 0.55)

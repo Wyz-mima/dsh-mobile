@@ -9,7 +9,12 @@ struct AchievementVaultView: View {
     @State private var bannerPulse = false
 
     @MainActor
-    init(store: AchievementVaultStore = AchievementVaultStore()) {
+    init() {
+        _store = StateObject(wrappedValue: AchievementVaultStore())
+    }
+
+    @MainActor
+    init(store: AchievementVaultStore) {
         _store = StateObject(wrappedValue: store)
     }
 

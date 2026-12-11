@@ -182,9 +182,15 @@ struct FlipCardGalleryView: View {
 
     private func doubleBinding(_ keyPath: WritableKeyPath<FlipCardGalleryStore, Double>) -> Binding<Double> {
         Binding(get: { self.store[keyPath: keyPath] }, set: { value in
-            self.store[keyPath: keyPath] = value
-            self.store.save()
+            self.store.objectWillChange.send()
+            self.saveViaKeyPath(keyPath, value: value)
         })
+    }
+
+    private func saveViaKeyPath(_ keyPath: WritableKeyPath<FlipCardGalleryStore, Double>, value: Double) {
+        var s = self.store
+        s[keyPath: keyPath] = value
+        s.save()
     }
 
     // MARK: 网格
@@ -236,13 +242,13 @@ struct FlipCardGalleryView: View {
         .matchedGeometryEffect(id: card.id, in: namespace, isSource: selectedID == nil)
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(role: .destructive) {
-                store.deleteCard(id: card.id)
+                store.deleteCard(card.id)
                 impact(.heavy)
             } label: {
                 Label("删除", systemImage: "trash")
             }
             Button {
-                store.toggleFavorite(id: card.id)
+                store.toggleFavorite(card.id)
                 selectionFeedback()
             } label: {
                 Label(card.isFavorite ? "取消收藏" : "置顶", systemImage: "star.fill")

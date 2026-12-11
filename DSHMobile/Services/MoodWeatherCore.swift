@@ -183,8 +183,13 @@ enum MoodWeatherKeywordCloud {
                 freq[token, default: 0] += 1
             }
         }
-        let sorted = freq.map { MoodWeatherKeyword(word: $0.key, count: $0.value) }
-            .sorted { $0.count > $1.count || ($0.count == $1.count && $0.word < $1.word) }
+        let keywords: [MoodWeatherKeyword] = freq.map { (key: String, value: Int) in
+            MoodWeatherKeyword(word: key, count: value)
+        }
+        let sorted = keywords.sorted { (a: MoodWeatherKeyword, b: MoodWeatherKeyword) -> Bool in
+            if a.count != b.count { return a.count > b.count }
+            return a.word < b.word
+        }
         return Array(sorted.prefix(limit))
     }
     private static func tokens(from text: String) -> [String] {

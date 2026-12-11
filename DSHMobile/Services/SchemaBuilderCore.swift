@@ -157,7 +157,7 @@ enum SchemaBuilderTypeSpec: Decodable {
     }
 }
 
-struct SchemaBuilderImportedProperty: Decodable {
+final class SchemaBuilderImportedProperty: Decodable {
     var type: SchemaBuilderTypeSpec?
     var description: String?
     var enums: [SchemaBuilderJSONValue]?
@@ -267,7 +267,7 @@ enum SchemaBuilderAIService {
         do {
             let (data, _) = try await URLSession.shared.data(for: request)
             let decoded = try JSONDecoder().decode(SchemaBuilderChatResponse.self, from: data)
-            let result = decoded.choices?.first?.message?.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let result = (decoded.choices?.first?.message?.content ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return result.isEmpty ? fallback : result
         } catch { return fallback }
     }
