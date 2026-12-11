@@ -7,27 +7,7 @@ import UniformTypeIdentifiers
 import UIKit
 #endif
 
-// MARK: - 可分享文本项（文件类框架用 canImport 保护）
-#if canImport(UniformTypeIdentifiers)
-struct FileOpsLabShareItem: Transferable {
-    let text: String
-    let fileName: String
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(contentType: .plainText) { item in
-            let tmp = FileManager.default.temporaryDirectory.appendingPathComponent(item.fileName)
-            try Data(item.text.utf8).write(to: tmp, options: .atomic)
-            return TransferredFile(tmp)
-        } importing: { received in
-            let data = try Data(contentsOf: received.file)
-            return FileOpsLabShareItem(
-                text: String(data: data, encoding: .utf8) ?? "",
-                fileName: received.file.lastPathComponent
-            )
-        }
-    }
-}
-#endif
+// MARK: - 分享导出直接使用纯文本 String（String 原生符合 Transferable，规避 SDK 差异）
 
 // MARK: - 主视图
 struct FileOpsLabView: View {
@@ -236,8 +216,7 @@ struct FileOpsLabView: View {
     @ViewBuilder
     private func shareButton(for record: FileOpsLabRecord, text: String) -> some View {
         #if canImport(UniformTypeIdentifiers)
-        ShareLink(item: FileOpsLabShareItem(text: text, fileName: exportName(for: record)),
-                  subject: Text("文件操作台导出")) {
+        ShareLink(item: text, subject: Text("文件操作台导出 · \(exportName(for: record))")) {
             Label("分享导出", systemImage: "square.and.arrow.up")
         }
         .simultaneousGesture(TapGesture().onEnded { core.recordShare(record.fileName) })

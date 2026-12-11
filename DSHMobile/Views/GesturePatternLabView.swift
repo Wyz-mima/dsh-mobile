@@ -73,8 +73,8 @@ struct GesturePatternLabView: View {
                             line,
                             with: .linearGradient(
                                 gradient,
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
+                                startPoint: CGPoint(x: 0, y: 0),
+                                endPoint: CGPoint(x: 1, y: 1)
                             ),
                             lineWidth: 7
                         )

@@ -178,7 +178,7 @@ struct ChartStudioLabView: View {
             let rect = CGRect(x: CGFloat(i) * slot + (slot - barW) / 2, y: top + plotH - barH, width: barW, height: max(barH, 1))
             let color = core.palette.color(at: i)
             context.fill(Path(roundedRect: rect, cornerRadius: 5), with: .linearGradient(
-                Gradient(colors: [color, color.opacity(0.5)]), startPoint: .top, endPoint: .bottom))
+                Gradient(colors: [color, color.opacity(0.5)]), startPoint: CGPoint(x: 0.5, y: 0), endPoint: CGPoint(x: 0.5, y: 1)))
         }
     }
     private func drawLine(_ context: inout GraphicsContext, points: [CGPoint], top: CGFloat, plotH: CGFloat, fillArea: Bool) {
@@ -191,7 +191,7 @@ struct ChartStudioLabView: View {
             area.addLine(to: CGPoint(x: points[points.count - 1].x, y: top + plotH))
             area.closeSubpath()
             context.fill(area, with: .linearGradient(
-                Gradient(colors: [base.opacity(0.55), base.opacity(0.05)]), startPoint: .top, endPoint: .bottom))
+                Gradient(colors: [base.opacity(0.55), base.opacity(0.05)]), startPoint: CGPoint(x: 0.5, y: 0), endPoint: CGPoint(x: 0.5, y: 1)))
         }
         var path = Path()
         path.move(to: points[0])
@@ -200,7 +200,7 @@ struct ChartStudioLabView: View {
             context.stroke(path, with: .color(base), lineWidth: 2.5)
         } else {
             context.stroke(path, with: .linearGradient(
-                Gradient(colors: core.palette.colors), startPoint: .leading, endPoint: .trailing), lineWidth: 3)
+                Gradient(colors: core.palette.colors), startPoint: CGPoint(x: 0, y: 0.5), endPoint: CGPoint(x: 1, y: 0.5)), lineWidth: 3)
             for (i, point) in points.enumerated() {
                 let circle = CGRect(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
                 context.fill(Path(ellipseIn: circle), with: .color(core.palette.color(at: i)))
