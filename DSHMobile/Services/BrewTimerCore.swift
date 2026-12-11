@@ -124,18 +124,20 @@ final class BrewTimerStore: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
+        let loadedPlans: [BrewTimerPlan]
         if let data = defaults.data(forKey: Key.plans),
            let decoded = try? JSONDecoder().decode([BrewTimerPlan].self, from: data), !decoded.isEmpty {
-            plans = decoded
-        } else { plans = Self.factoryPlans }
+            loadedPlans = decoded
+        } else { loadedPlans = Self.factoryPlans }
+        plans = loadedPlans
         if let data = defaults.data(forKey: Key.records),
            let decoded = try? JSONDecoder().decode([BrewTimerRecord].self, from: data) {
             records = decoded
         } else { records = [] }
         if let sid = defaults.string(forKey: Key.selected).flatMap({ UUID(uuidString: $0) }),
-           plans.contains(where: { $0.id == sid }) {
+           loadedPlans.contains(where: { $0.id == sid }) {
             selectedPlanID = sid
-        } else { selectedPlanID = plans[0].id }
+        } else { selectedPlanID = loadedPlans[0].id }
         if let raw = defaults.object(forKey: Key.ratio) as? Double,
            let decoded = BrewTimerRatio(rawValue: raw) {
             ratio = decoded
