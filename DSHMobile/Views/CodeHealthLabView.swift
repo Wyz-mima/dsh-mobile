@@ -35,8 +35,8 @@ struct CodeHealthLabView: View {
                 allowsMultipleSelection: false
             ) { result in
                 switch result {
-                case .success(let url):
-                    core.loadCode(from: url)
+                case .success(let urls):
+                    if let url = urls.first { core.loadCode(from: url) }
                 case .failure(let error):
                     core.errorMessage = error.localizedDescription
                 }

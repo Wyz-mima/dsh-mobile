@@ -250,7 +250,7 @@ final class StreamRenderLabCore: ObservableObject {
             "temperature": 0.4, "stream": true
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        let (asyncBytes, response) = try await URLSession.shared.bytes(from: request)
+        let (asyncBytes, response) = try await URLSession.shared.bytes(for: request)
         if let http = response as? HTTPURLResponse,
            !(200...299).contains(http.statusCode) {
             throw StreamRenderLabNetworkError.badStatus(http.statusCode)

@@ -192,8 +192,12 @@ enum CodeHealthLabAnalyzer {
     }
     private static func count(of needle: String, in text: String) -> Int {
         if needle.isEmpty { return 0 }
-        var n = 0, range = text.startIndex
-        while let found = text.range(of: needle, range: range) { n += 1; range = found.upperBound }
+        var n = 0
+        var searchRange = text.startIndex..<text.endIndex
+        while let found = text.range(of: needle, range: searchRange) {
+            n += 1
+            searchRange = found.upperBound..<text.endIndex
+        }
         return n
     }
 }
