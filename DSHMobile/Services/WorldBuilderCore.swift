@@ -182,7 +182,7 @@ enum WorldBuilderAIService {
         do {
             let (data, _) = try await URLSession.shared.data(for: request)
             let decoded = try JSONDecoder().decode(WorldBuilderChatResponse.self, from: data)
-            let text = decoded.choices?.first?.message?.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let text = (decoded.choices?.first?.message?.content ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return text.isEmpty ? fallback : text
         } catch {
             return fallback

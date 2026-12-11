@@ -339,8 +339,8 @@ final class LunarCalendarStore: ObservableObject {
     @Published var displayedMonth: Date
     @Published var termYear: Int
 
-    /// 非隔离构造，便于 View 以 @StateObject 默认值创建
-    nonisolated init() {
+    /// 在 View 的 @MainActor 上下文中以 @StateObject 默认值创建
+    init() {
         let cal = Calendar(identifier: .gregorian)
         let saved = UserDefaults.standard.object(forKey: lcSelectedDateCacheKey) as? Date
         let base = saved ?? Date()

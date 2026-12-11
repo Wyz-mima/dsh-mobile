@@ -91,7 +91,8 @@ final class BrewTimerSound: @unchecked Sendable {
         let rate = format.sampleRate
         let frames = AVAudioFrameCount(rate * 0.12)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
-              let channels = buffer.floatChannelData, let samples = channels[0] else { return nil }
+              let channels = buffer.floatChannelData, channels.count > 0 else { return nil }
+        let samples = channels[0]
         buffer.frameLength = frames
         for i in 0..<Int(frames) {
             let t = Double(i) / rate

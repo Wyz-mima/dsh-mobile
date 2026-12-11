@@ -256,11 +256,9 @@ struct LunarCalendarView: View {
         return ScrollView {
             VStack(spacing: 16) {
                 almanacCard(info)
-                ShareLink(item: Data(text.utf8)) {
+                ShareLink(item: Data(text.utf8), preview: SharePreview("黄历卡片")) {
                     Label("分享黄历卡片", systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
                 Text("分享内容为纯文本黄历卡片。")
                     .font(.caption)
                     .foregroundStyle(.secondary)

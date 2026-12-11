@@ -6,6 +6,7 @@ struct MetronomeTempoPreset: Identifiable, Codable, Hashable {
     let name: String
     let meaning: String
     let bpm: Int
+    var id: String { name }
     /// 内置意大利速度术语（取常用区间代表值）
     static let builtIns: [MetronomeTempoPreset] = [
         MetronomeTempoPreset(name: "Grave", meaning: "极慢、庄严", bpm: 32),
@@ -136,7 +137,7 @@ final class MetronomeAudioEngine {
     private static func makeClick(frequency: Double, amplitude: Float, rate: Double) -> AVAudioPCMBuffer? {
         let frames = AVAudioFrameCount(rate * 0.06)
         guard let format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1),
-              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCount: frames),
+              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
               let channel = buffer.floatChannelData?[0] else { return nil }
         for i in 0..<Int(frames) {
             let t = Double(i) / rate

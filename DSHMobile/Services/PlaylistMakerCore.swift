@@ -252,8 +252,8 @@ final class PlaylistMakerStore: ObservableObject {
         for item in items {
             let track = PlaylistMakerTrack(title: item.title ?? "未知标题",
                                            artist: item.artist ?? "未知歌手",
-                                           album: item.album ?? "未知专辑",
-                                           duration: item.duration,
+                                           album: item.albumTitle ?? "未知专辑",
+                                           duration: item.playbackDuration,
                                            genre: item.genre ?? "未分类")
             result.append(track)
         }

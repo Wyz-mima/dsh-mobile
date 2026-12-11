@@ -440,7 +440,6 @@ struct PlaylistMakerView: View {
     }
 }
 
-@MainActor
 #Preview {
     PlaylistMakerView()
 }

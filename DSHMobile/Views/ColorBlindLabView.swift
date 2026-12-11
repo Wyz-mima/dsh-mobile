@@ -246,11 +246,9 @@ struct ColorBlindLabView: View {
             Text("报告含色板、模拟类型、WCAG 对比度判定与冲突建议；色板会自动保存在本机。")
                 .font(.caption)
                 .foregroundColor(.secondary)
-            ShareLink(item: reportData) {
+            ShareLink(item: reportData, preview: SharePreview("色觉检查报告")) {
                 Label("导出文本报告", systemImage: "square.and.arrow.up")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
         }
     }
 }

@@ -109,7 +109,7 @@ struct BrewTimerBrewScreen: View {
                 Button("切换方案") { showPlanPicker = true }.buttonStyle(.bordered).tint(BrewTimerTheme.crema)
             }
             HStack(spacing: 0) {
-                param("粉量", "\(plan.coffee, specifier: "%.1f")g")
+                param("粉量", "\(String(format: "%.1f", plan.coffee))g")
                 param("水量", "\(plan.water)g")
                 param("水温", "\(plan.temperature)℃")
                 param("总时长", brewTime(plan.duration))
@@ -247,7 +247,7 @@ struct BrewTimerHistoryScreen: View {
                                     Text(brewDate(record.date)).font(.caption2).foregroundStyle(BrewTimerTheme.inkSoft)
                                 }
                                 HStack(spacing: 10) {
-                                    Label("\(record.coffee, specifier: "%.1f")g", systemImage: "scalemass")
+                                    Label("\(String(format: "%.1f", record.coffee))g", systemImage: "scalemass")
                                     Label("\(record.water)g", systemImage: "drop")
                                     Label(brewTime(record.actualDuration), systemImage: "timer")
                                 }.font(.caption).foregroundStyle(BrewTimerTheme.inkSoft)
@@ -306,7 +306,7 @@ struct BrewTimerPlanPicker: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(plan.name).foregroundStyle(BrewTimerTheme.ink)
-                                    Text("\(plan.coffee, specifier: "%.1f")g 粉 · \(plan.water)g 水 · \(brewTime(plan.duration))").font(.caption).foregroundStyle(BrewTimerTheme.inkSoft)
+                                    Text("\(String(format: "%.1f", plan.coffee))g 粉 · \(plan.water)g 水 · \(brewTime(plan.duration))").font(.caption).foregroundStyle(BrewTimerTheme.inkSoft)
                                 }
                                 Spacer()
                                 if plan.id == store.selectedPlanID { Image(systemName: "checkmark").foregroundStyle(BrewTimerTheme.crema) }
@@ -331,7 +331,7 @@ struct BrewTimerPlanInfo: View {
         NavigationStack {
             List {
                 Section("参数") {
-                    LabeledContent("粉量", value: "\(plan.coffee, specifier: "%.1f") g")
+                    LabeledContent("粉量", value: "\(String(format: "%.1f", plan.coffee)) g")
                     LabeledContent("水量", value: "\(plan.water) g")
                     LabeledContent("水温", value: "\(plan.temperature) ℃")
                     LabeledContent("总时长", value: brewTime(plan.duration))
@@ -375,7 +375,7 @@ struct BrewTimerPlanEditor: View {
             Form {
                 Section("方案名称") { TextField("名称", text: $plan.name) }
                 Section("基础参数") {
-                    Stepper("粉量 \(plan.coffee, specifier: "%.1f") g", value: $plan.coffee, in: 5...60, step: 0.5)
+                    Stepper("粉量 \(String(format: "%.1f", plan.coffee)) g", value: $plan.coffee, in: 5...60, step: 0.5)
                     Stepper("水量 \(plan.water) g", value: $plan.water, in: 50...1000, step: 10)
                     Stepper("水温 \(plan.temperature) ℃", value: $plan.temperature, in: 70...100)
                     Stepper("总时长 \(brewTime(plan.duration))", value: $plan.duration, in: 30...600, step: 5)
@@ -419,7 +419,7 @@ struct BrewTimerSaveSheet: View {
             Form {
                 Section("本次冲煮") {
                     LabeledContent("方案", value: store.selectedPlan.name)
-                    LabeledContent("粉量", value: "\(store.selectedPlan.coffee, specifier: "%.1f") g")
+                    LabeledContent("粉量", value: "\(String(format: "%.1f", store.selectedPlan.coffee)) g")
                     LabeledContent("水量", value: "\(store.selectedPlan.water) g")
                     LabeledContent("实际用时", value: brewTime(Int(store.elapsed.rounded())))
                 }
