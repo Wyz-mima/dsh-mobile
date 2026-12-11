@@ -123,6 +123,16 @@ struct FeaturesHubView: View {
     @State private var showJSONWorkbench = false
     @State private var showDailyInspire = false
     @State private var showFocusStats = false
+    @State private var showRippleCanvas = false
+    @State private var showFlipCardGallery = false
+    @State private var showSchemaBuilder = false
+    @State private var showToolCallDesigner = false
+    @State private var showAchievementVault = false
+    @State private var showMoodWeather = false
+    @State private var showSwiftUISnippetGen = false
+    @State private var showMergeConflictResolver = false
+    @State private var showPDFStudio = false
+    @State private var showAppIconStudio = false
 
     var body: some View {
         NavigationStack {
@@ -654,6 +664,49 @@ struct FeaturesHubView: View {
                         showFocusStats = true
                     }
                 }
+
+                Section("round10 新能力") {
+                    hubRow(icon: "circles.hexagongrid.fill", color: .cyan, title: "涟漪物理画布",
+                           desc: "点击拖拽生成物理涟漪、实时调参、雨滴模式与图片导出") {
+                        showRippleCanvas = true
+                    }
+                    hubRow(icon: "rectangle.on.rectangle.angled", color: .purple, title: "3D 翻转卡片画廊",
+                           desc: "3D 翻面动画、正反面内容、搜索收藏与批量翻牌") {
+                        showFlipCardGallery = true
+                    }
+                    hubRow(icon: "curlybraces.square", color: .green, title: "AI 结构化 Schema 构建器",
+                           desc: "表单生成 JSON Schema、system prompt、反向导入与样例校验") {
+                        showSchemaBuilder = true
+                    }
+                    hubRow(icon: "wrench.and.screwdriver.fill", color: .orange, title: "Function Calling 编排台",
+                           desc: "声明工具 JSON Schema、参数校验、模拟调用时间线与工具 prompt") {
+                        showToolCallDesigner = true
+                    }
+                    hubRow(icon: "trophy.fill", color: .yellow, title: "成就勋章系统",
+                           desc: "12 枚勋章、等级进度环、解锁动画与演示数据注入") {
+                        showAchievementVault = true
+                    }
+                    hubRow(icon: "cloud.sun.rain.fill", color: .blue, title: "心情气象日历",
+                           desc: "每日心情气象图、月度日历、情绪趋势与周报导出") {
+                        showMoodWeather = true
+                    }
+                    hubRow(icon: "chevron.left.forwardslash.chevron.right", color: .mint, title: "SwiftUI 代码生成器",
+                           desc: "表单配置 14 种组件、实时生成高亮源码、片段库与导出") {
+                        showSwiftUISnippetGen = true
+                    }
+                    hubRow(icon: "arrow.triangle.merge", color: .red, title: "代码合并冲突解决器",
+                           desc: "解析冲突标记、逐块四选一、进度校验与结果导出") {
+                        showMergeConflictResolver = true
+                    }
+                    hubRow(icon: "doc.badge.gearshape", color: .indigo, title: "PDF 页面工作台",
+                           desc: "PDF 导入生成、缩略图网格、删页旋转重排与批注导出") {
+                        showPDFStudio = true
+                    }
+                    hubRow(icon: "app.badge.fill", color: .pink, title: "应用图标生成器",
+                           desc: "纯代码绘制渐变图标、符号文字装饰、多尺寸预览与导出") {
+                        showAppIconStudio = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -786,6 +839,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showJSONWorkbench) { JSONWorkbenchView() }
             .sheet(isPresented: $showDailyInspire) { DailyInspireView() }
             .sheet(isPresented: $showFocusStats) { FocusStatsView() }
+            .sheet(isPresented: $showRippleCanvas) { RippleCanvasView() }
+            .sheet(isPresented: $showFlipCardGallery) { FlipCardGalleryView() }
+            .sheet(isPresented: $showSchemaBuilder) { SchemaBuilderView() }
+            .sheet(isPresented: $showToolCallDesigner) { ToolCallDesignerView() }
+            .sheet(isPresented: $showAchievementVault) { AchievementVaultView() }
+            .sheet(isPresented: $showMoodWeather) { MoodWeatherView() }
+            .sheet(isPresented: $showSwiftUISnippetGen) { SwiftUISnippetGenView() }
+            .sheet(isPresented: $showMergeConflictResolver) { MergeConflictResolverView() }
+            .sheet(isPresented: $showPDFStudio) { PDFStudioView() }
+            .sheet(isPresented: $showAppIconStudio) { AppIconStudioView() }
         }
     }
 

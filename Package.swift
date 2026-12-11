@@ -293,7 +293,27 @@ let package = Package(
                 "Services/DailyInspireCore.swift",
                 "Views/DailyInspireView.swift",
                 "Services/FocusStatsCore.swift",
-                "Views/FocusStatsView.swift"
+                "Views/FocusStatsView.swift",
+                "Services/RippleCanvasCore.swift",
+                "Views/RippleCanvasView.swift",
+                "Services/FlipCardGalleryCore.swift",
+                "Views/FlipCardGalleryView.swift",
+                "Services/SchemaBuilderCore.swift",
+                "Views/SchemaBuilderView.swift",
+                "Services/ToolCallDesignerCore.swift",
+                "Views/ToolCallDesignerView.swift",
+                "Services/AchievementVaultCore.swift",
+                "Views/AchievementVaultView.swift",
+                "Services/MoodWeatherCore.swift",
+                "Views/MoodWeatherView.swift",
+                "Services/SwiftUISnippetGenCore.swift",
+                "Views/SwiftUISnippetGenView.swift",
+                "Services/MergeConflictResolverCore.swift",
+                "Views/MergeConflictResolverView.swift",
+                "Services/PDFStudioCore.swift",
+                "Views/PDFStudioView.swift",
+                "Services/AppIconStudioCore.swift",
+                "Views/AppIconStudioView.swift"
             ]
         )
     ]
