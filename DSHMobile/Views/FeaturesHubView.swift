@@ -153,6 +153,16 @@ struct FeaturesHubView: View {
     @State private var showStreamRenderLab = false
     @State private var showLifeBalanceWheel = false
     @State private var showCodeHealthLab = false
+    @State private var showGesturePatternLab = false
+    @State private var showTokenCostLab = false
+    @State private var showFactCheckLab = false
+    @State private var showVoiceTuneLab = false
+    @State private var showColorPersonaLab = false
+    @State private var showCircadianLab = false
+    @State private var showDocGenLab = false
+    @State private var showChartStudioLab = false
+    @State private var showFileOpsLab = false
+    @State private var showWidgetLayoutLab = false
 
     var body: some View {
         NavigationStack {
@@ -813,6 +823,49 @@ struct FeaturesHubView: View {
                         showCodeHealthLab = true
                     }
                 }
+
+                Section("round11 续·新能力") {
+                    hubRow(icon: "circle.grid.3x3.fill", color: .purple, title: "九宫格手势实验室",
+                           desc: "手势密码设置/验证、轨迹动画、强度可视化与容错锁定") {
+                        showGesturePatternLab = true
+                    }
+                    hubRow(icon: "dollarsign.circle.fill", color: .green, title: "AI Token 成本估算器",
+                           desc: "本地 token 粗估、7 家模型单价对比、批量/月度成本与省钱建议") {
+                        showTokenCostLab = true
+                    }
+                    hubRow(icon: "checkmark.shield.fill", color: .blue, title: "AI 事实核查台",
+                           desc: "声明拆解、逐条可信度评级、综合可信分与核查历史") {
+                        showFactCheckLab = true
+                    }
+                    hubRow(icon: "waveform.path.ecg", color: .red, title: "语音朗读调音台",
+                           desc: "语速/音调/音量/停顿调节、系统声音、文本高亮跟随与方案保存") {
+                        showVoiceTuneLab = true
+                    }
+                    hubRow(icon: "paintpalette.fill", color: .pink, title: "色彩性格测试",
+                           desc: "色卡偏好测试、四维性格画像、雷达解读与 AI 深度分析") {
+                        showColorPersonaLab = true
+                    }
+                    hubRow(icon: "clock.badge.checkmark.fill", color: .orange, title: "昼夜节律优化器",
+                           desc: "24 小时精力曲线、最佳工作/小憩/运动时间窗与个性化建议") {
+                        showCircadianLab = true
+                    }
+                    hubRow(icon: "doc.text.magnifyingglass", color: .indigo, title: "代码注释生成器",
+                           desc: "解析函数签名、DocC/JSDoc/docstring 骨架、一键复制与 AI 优化") {
+                        showDocGenLab = true
+                    }
+                    hubRow(icon: "chart.bar.xaxis", color: .mint, title: "查询结果图表工坊",
+                           desc: "CSV 解析、柱状/折线/面积/饼图、配色标注与图片导出") {
+                        showChartStudioLab = true
+                    }
+                    hubRow(icon: "folder.badge.gearshape", color: .cyan, title: "文件快速操作台",
+                           desc: "文件导入、批量重命名、Base64 转换、统计、分享导出与历史") {
+                        showFileOpsLab = true
+                    }
+                    hubRow(icon: "rectangle.grid.2x2.fill", color: .yellow, title: "小组件布局预览器",
+                           desc: "小/中/大尺寸、部件拖拽重排、主题配置与 JSON 导出") {
+                        showWidgetLayoutLab = true
+                    }
+                }
             }
             .navigationTitle("新功能")
             .navigationBarTitleDisplayMode(.inline)
@@ -975,6 +1028,16 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showStreamRenderLab) { StreamRenderLabView() }
             .sheet(isPresented: $showLifeBalanceWheel) { LifeBalanceWheelView() }
             .sheet(isPresented: $showCodeHealthLab) { CodeHealthLabView() }
+            .sheet(isPresented: $showGesturePatternLab) { GesturePatternLabView() }
+            .sheet(isPresented: $showTokenCostLab) { TokenCostLabView() }
+            .sheet(isPresented: $showFactCheckLab) { FactCheckLabView() }
+            .sheet(isPresented: $showVoiceTuneLab) { VoiceTuneLabView() }
+            .sheet(isPresented: $showColorPersonaLab) { ColorPersonaLabView() }
+            .sheet(isPresented: $showCircadianLab) { CircadianLabView() }
+            .sheet(isPresented: $showDocGenLab) { DocGenLabView() }
+            .sheet(isPresented: $showChartStudioLab) { ChartStudioLabView() }
+            .sheet(isPresented: $showFileOpsLab) { FileOpsLabView() }
+            .sheet(isPresented: $showWidgetLayoutLab) { WidgetLayoutLabView() }
         }
     }
 

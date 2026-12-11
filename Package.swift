@@ -353,7 +353,27 @@ let package = Package(
                 "Views/LifeBalanceWheelCore.swift",
                 "Views/LifeBalanceWheelView.swift",
                 "Views/CodeHealthLabCore.swift",
-                "Views/CodeHealthLabView.swift"
+                "Views/CodeHealthLabView.swift",
+                "Views/GesturePatternLabCore.swift",
+                "Views/GesturePatternLabView.swift",
+                "Views/TokenCostLabCore.swift",
+                "Views/TokenCostLabView.swift",
+                "Views/FactCheckLabCore.swift",
+                "Views/FactCheckLabView.swift",
+                "Views/VoiceTuneLabCore.swift",
+                "Views/VoiceTuneLabView.swift",
+                "Views/ColorPersonaLabCore.swift",
+                "Views/ColorPersonaLabView.swift",
+                "Views/CircadianLabCore.swift",
+                "Views/CircadianLabView.swift",
+                "Views/DocGenLabCore.swift",
+                "Views/DocGenLabView.swift",
+                "Views/ChartStudioLabCore.swift",
+                "Views/ChartStudioLabView.swift",
+                "Views/FileOpsLabCore.swift",
+                "Views/FileOpsLabView.swift",
+                "Views/WidgetLayoutLabCore.swift",
+                "Views/WidgetLayoutLabView.swift"
             ]
         )
     ]
