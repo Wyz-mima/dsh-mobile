@@ -375,7 +375,10 @@ let package = Package(
                 "Views/WidgetLayoutLabCore.swift",
                 "Views/WidgetLayoutLabView.swift",
                 "Services/SuperAgentCore.swift",
-                "Views/SuperAgentView.swift"
+                "Views/SuperAgentView.swift",
+                "Services/LocalInferenceEngine.swift",
+                "Services/LlamaEngine.swift",
+                "Views/LocalInferenceView.swift"
             ]
         )
     ]

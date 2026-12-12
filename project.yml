@@ -4,11 +4,18 @@ options:
   bundleIdPrefix: com.dshmobile
   deploymentTarget: "17.0"
 
+packages:
+  LlamaCPP:
+    path: Packages/LlamaCPP
+
 targets:
   DSHMobile:
     type: application
     platform: iOS
     deploymentTarget: "17.0"
+    dependencies:
+      - package: LlamaCPP
+        product: LlamaCPP
     sources:
       - path: DSHMobile
         excludes:

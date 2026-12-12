@@ -164,6 +164,7 @@ struct FeaturesHubView: View {
     @State private var showFileOpsLab = false
     @State private var showWidgetLayoutLab = false
     @State private var showSuperAgent = false
+    @State private var showLocalInference = false
 
     var body: some View {
         NavigationStack {
@@ -177,6 +178,10 @@ struct FeaturesHubView: View {
                     hubRow(icon: "network", color: .green, title: "超级智能体 Super-agent",
                            desc: "Router 常驻调度 + Worker 隔离并发 + 事件驱动 + Watchdog 自愈，跨会话持久") {
                         showSuperAgent = true
+                    }
+                    hubRow(icon: "cpu", color: .indigo, title: "端侧推理引擎",
+                           desc: "Metal+NEON 加速，GPU卸载层数/量化/KV缓存/Flash Attention 可调（引擎待接入）") {
+                        showLocalInference = true
                     }
                 }
 
@@ -1047,6 +1052,7 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showFileOpsLab) { FileOpsLabView() }
             .sheet(isPresented: $showWidgetLayoutLab) { WidgetLayoutLabView() }
             .sheet(isPresented: $showSuperAgent) { SuperAgentView().environmentObject(vm) }
+            .sheet(isPresented: $showLocalInference) { LocalInferenceView() }
         }
     }
 
