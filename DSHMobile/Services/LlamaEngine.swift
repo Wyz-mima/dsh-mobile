@@ -55,9 +55,11 @@ actor LlamaEngine: LocalInferenceEngine {
         // 3. 上下文参数：真优化点 —— flash attention / KV 量化 / batch / 线程
         var cparams = llama_context_default_params()
         cparams.n_ctx = UInt32(config.contextSize)
-        cparams.n_batch = 2048            // 代理实测：4K prefill 8s→3s
-        cparams.n_ubatch = 512
+        cparams.n_batch = 2048            // 逻辑批量上限，prefill 4K 8s→3s
+        // n_ubatch = 物理批量：8GB+ 设备提到 1024 减少 Metal kernel 提交；4GB 保持 512 省内存
+        cparams.n_ubatch = ProcessInfo.processInfo.physicalMemory > 6_000_000_000 ? 1024 : 512
         cparams.n_threads = Int32(config.threads)
+        // 绝不设 logits_all=true（llama.h:354 已废弃）：每 token 算 lm_head 会让首 token 暴涨
         cparams.n_threads_batch = Int32(config.threads)
         cparams.offload_kqv = true
         cparams.flash_attn = config.flashAttention
@@ -125,8 +127,9 @@ actor LlamaEngine: LocalInferenceEngine {
         //    多轮对话历史不变时，公共前缀 = 全部历史，只需 decode 新的一句 → 从 O(N²) 降到 O(新增)
         var common = longestCommonPrefix(tokens, cachedTokens)
 
-        // 上下文溢出保护：预计 token 数超 n_ctx 时全清重来（稳妥，避免 KV 越界）
-        if common + tokens.count + config.maxTokens > config.contextSize {
+        // 上下文溢出保护：KV 实际占用 = 已有 common + 新增(tokens.count-common) + 生成 maxTokens
+        //                            = tokens.count + maxTokens（不能重复加 common，否则过早全清）
+        if tokens.count + config.maxTokens > config.contextSize {
             llama_kv_self_clear(ctx)
             common = 0
             cachedTokens = []
@@ -134,7 +137,13 @@ actor LlamaEngine: LocalInferenceEngine {
 
         if common < cachedTokens.count {
             // 前缀分叉（换话题/删历史）：裁掉 KV 中分叉点之后的部分
-            _ = llama_kv_self_seq_rm(ctx, 0, Int32(common), -1)
+            // llama.h: seq_rm 对 partial removal 可能返回 false，失败则 KV 未删而 pos 冲突 → 全清重来
+            let removed = llama_kv_self_seq_rm(ctx, 0, Int32(common), -1)
+            if !removed {
+                llama_kv_self_clear(ctx)
+                common = 0
+                cachedTokens = []
+            }
         }
         var pos = Int32(common)
         if common < tokens.count {
