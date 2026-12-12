@@ -18,7 +18,7 @@ import Foundation
 // MARK: - 任务与事件模型
 
 /// 任务来源渠道（IM / GitHub / 邮件 / 手动）
-enum SAChannel: String, CaseIterable, Identifiable, Hashable {
+enum SAChannel: String, CaseIterable, Identifiable, Hashable, Codable {
     case manual, im, github, mail, calendar
     var id: String { rawValue }
     var label: String {
@@ -42,7 +42,7 @@ enum SAChannel: String, CaseIterable, Identifiable, Hashable {
 }
 
 /// 任务状态
-enum SATaskState: String, CaseIterable, Hashable {
+enum SATaskState: String, CaseIterable, Hashable, Codable {
     case pending    // Router 已接收，待分派
     case running    // Worker 执行中
     case needReview // 完成，等待人工验收
