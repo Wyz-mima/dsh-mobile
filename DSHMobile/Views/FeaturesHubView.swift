@@ -163,6 +163,7 @@ struct FeaturesHubView: View {
     @State private var showChartStudioLab = false
     @State private var showFileOpsLab = false
     @State private var showWidgetLayoutLab = false
+    @State private var showSuperAgent = false
 
     var body: some View {
         NavigationStack {
@@ -170,6 +171,13 @@ struct FeaturesHubView: View {
                 Section {
                     Text("本轮新增能力，全部本地存储、可随时修改。")
                         .font(.caption).foregroundStyle(.secondary)
+                }
+
+                Section("🔥 DeepSeek Super-agent（新架构）") {
+                    hubRow(icon: "network", color: .green, title: "超级智能体 Super-agent",
+                           desc: "Router 常驻调度 + Worker 隔离并发 + 事件驱动 + Watchdog 自愈，跨会话持久") {
+                        showSuperAgent = true
+                    }
                 }
 
                 Section("个性化") {
@@ -333,28 +341,28 @@ struct FeaturesHubView: View {
                     }
                 }
 
-                Section("生活与效率") {
-                    hubRow(icon: "location.circle", color: .red, title: "位置智能",
-                           desc: "常用地点收藏、地理围栏、进出事件时间线") {
-                        showLocation = true
-                    }
-                    hubRow(icon: "calendar.badge.clock", color: .blue, title: "日历日程",
-                           desc: "系统日程时间线、今日概览、冲突检测（演示模式可用）") {
-                        showCalendar = true
-                    }
-                    hubRow(icon: "lock.shield", color: .green, title: "密码安全箱",
-                           desc: "随机密码生成、强度评估、加密本地密码库") {
-                        showPassword = true
-                    }
-                    hubRow(icon: "book.closed", color: .orange, title: "时间轴日记",
-                           desc: "日记与心情追踪、连续打卡、心情统计、JSON 导出") {
-                        showJournal = true
-                    }
-                    hubRow(icon: "function", color: .purple, title: "科学计算",
-                           desc: "表达式求值器、六类单位换算、计算历史") {
-                        showMath = true
-                    }
-                }
+// [已隐藏-生活娱乐]                 Section("生活与效率") {
+// [已隐藏-生活娱乐]                     hubRow(icon: "location.circle", color: .red, title: "位置智能",
+// [已隐藏-生活娱乐]                            desc: "常用地点收藏、地理围栏、进出事件时间线") {
+// [已隐藏-生活娱乐]                         showLocation = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "calendar.badge.clock", color: .blue, title: "日历日程",
+// [已隐藏-生活娱乐]                            desc: "系统日程时间线、今日概览、冲突检测（演示模式可用）") {
+// [已隐藏-生活娱乐]                         showCalendar = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "lock.shield", color: .green, title: "密码安全箱",
+// [已隐藏-生活娱乐]                            desc: "随机密码生成、强度评估、加密本地密码库") {
+// [已隐藏-生活娱乐]                         showPassword = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "book.closed", color: .orange, title: "时间轴日记",
+// [已隐藏-生活娱乐]                            desc: "日记与心情追踪、连续打卡、心情统计、JSON 导出") {
+// [已隐藏-生活娱乐]                         showJournal = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "function", color: .purple, title: "科学计算",
+// [已隐藏-生活娱乐]                            desc: "表达式求值器、六类单位换算、计算历史") {
+// [已隐藏-生活娱乐]                         showMath = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                 }
 
                 Section("创作与工具") {
                     hubRow(icon: "speaker.wave.2", color: .indigo, title: "长文朗读器",
@@ -379,51 +387,51 @@ struct FeaturesHubView: View {
                     }
                 }
 
-                Section("生活记录") {
-                    hubRow(icon: "wallet.bifold", color: .green, title: "个人记账簿",
-                           desc: "收支流水、分类统计、月度汇总与预算提醒") {
-                        showLedger = true
-                    }
-                    hubRow(icon: "mindmap", color: .purple, title: "思维导图",
-                           desc: "树状节点编辑、大纲/图形双视图、折叠与导出") {
-                        showMindMap = true
-                    }
-                    hubRow(icon: "trophy", color: .orange, title: "比赛计分板",
-                           desc: "多队计分、加减分档位、计时器与比赛历史") {
-                        showScore = true
-                    }
-                    hubRow(icon: "dice", color: .pink, title: "抽签决策",
-                           desc: "转盘抽取、不重复模式、抛硬币掷骰与历史") {
-                        showDecision = true
-                    }
-                    hubRow(icon: "textformat.size", color: .blue, title: "字体实验室",
-                           desc: "系统字体预览、字号字重调节、预设样式与收藏") {
-                        showTypeLab = true
-                    }
-                }
+// [已隐藏-生活娱乐]                 Section("生活记录") {
+// [已隐藏-生活娱乐]                     hubRow(icon: "wallet.bifold", color: .green, title: "个人记账簿",
+// [已隐藏-生活娱乐]                            desc: "收支流水、分类统计、月度汇总与预算提醒") {
+// [已隐藏-生活娱乐]                         showLedger = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "mindmap", color: .purple, title: "思维导图",
+// [已隐藏-生活娱乐]                            desc: "树状节点编辑、大纲/图形双视图、折叠与导出") {
+// [已隐藏-生活娱乐]                         showMindMap = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "trophy", color: .orange, title: "比赛计分板",
+// [已隐藏-生活娱乐]                            desc: "多队计分、加减分档位、计时器与比赛历史") {
+// [已隐藏-生活娱乐]                         showScore = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "dice", color: .pink, title: "抽签决策",
+// [已隐藏-生活娱乐]                            desc: "转盘抽取、不重复模式、抛硬币掷骰与历史") {
+// [已隐藏-生活娱乐]                         showDecision = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "textformat.size", color: .blue, title: "字体实验室",
+// [已隐藏-生活娱乐]                            desc: "系统字体预览、字号字重调节、预设样式与收藏") {
+// [已隐藏-生活娱乐]                         showTypeLab = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                 }
 
-                Section("更多工具") {
-                    hubRow(icon: "camera.filters", color: .cyan, title: "照片水印",
-                           desc: "文字/图片水印叠加、九宫格定位、平铺与导出相册") {
-                        showWatermark = true
-                    }
-                    hubRow(icon: "calendar.badge.exclamationmark", color: .red, title: "纪念日倒计时",
-                           desc: "正数/倒数日、置顶分类、周年计算与临近提醒") {
-                        showMilestone = true
-                    }
-                    hubRow(icon: "dollarsign.circle", color: .mint, title: "汇率换算",
-                           desc: "多币种实时汇率（离线兜底）、快速交换与历史") {
-                        showCurrency = true
-                    }
-                    hubRow(icon: "calendar.day.timeline.leading", color: .indigo, title: "时间块规划",
-                           desc: "一日时间轴排布、冲突检测、完成度与模板套用") {
-                        showPlanner = true
-                    }
-                    hubRow(icon: "cube.transparent", color: .yellow, title: "骰子实验室",
-                           desc: "多面骰翻滚动画、点数统计与分布图") {
-                        showDice = true
-                    }
-                }
+// [已隐藏-生活娱乐]                 Section("更多工具") {
+// [已隐藏-生活娱乐]                     hubRow(icon: "camera.filters", color: .cyan, title: "照片水印",
+// [已隐藏-生活娱乐]                            desc: "文字/图片水印叠加、九宫格定位、平铺与导出相册") {
+// [已隐藏-生活娱乐]                         showWatermark = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "calendar.badge.exclamationmark", color: .red, title: "纪念日倒计时",
+// [已隐藏-生活娱乐]                            desc: "正数/倒数日、置顶分类、周年计算与临近提醒") {
+// [已隐藏-生活娱乐]                         showMilestone = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "dollarsign.circle", color: .mint, title: "汇率换算",
+// [已隐藏-生活娱乐]                            desc: "多币种实时汇率（离线兜底）、快速交换与历史") {
+// [已隐藏-生活娱乐]                         showCurrency = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "calendar.day.timeline.leading", color: .indigo, title: "时间块规划",
+// [已隐藏-生活娱乐]                            desc: "一日时间轴排布、冲突检测、完成度与模板套用") {
+// [已隐藏-生活娱乐]                         showPlanner = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "cube.transparent", color: .yellow, title: "骰子实验室",
+// [已隐藏-生活娱乐]                            desc: "多面骰翻滚动画、点数统计与分布图") {
+// [已隐藏-生活娱乐]                         showDice = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                 }
 
                 Section(" round6 新能力") {
                     hubRow(icon: "hand.draw", color: .pink, title: "手势轨迹录放",
@@ -738,48 +746,48 @@ struct FeaturesHubView: View {
                     }
                 }
 
-                Section("round10 续·新能力") {
-                    hubRow(icon: "cup.and.saucer.fill", color: .brown, title: "咖啡手冲计时器",
-                           desc: "四种手冲方案分段注水、粉水比换算、冲煮日志与评分") {
-                        showBrewTimer = true
-                    }
-                    hubRow(icon: "book.closed.fill", color: .orange, title: "菜谱管理",
-                           desc: "菜谱库、分步做饭模式、购物清单合并与今天吃什么") {
-                        showRecipeBox = true
-                    }
-                    hubRow(icon: "qrcode", color: .indigo, title: "艺术二维码设计器",
-                           desc: "二维码矩阵采样、圆点渐变重绘、中心 Logo 与样式预设") {
-                        showArtQR = true
-                    }
-                    hubRow(icon: "eye.circle", color: .blue, title: "色觉模拟实验室",
-                           desc: "三类色盲模拟、WCAG 对比度判定、区分度诊断与无障碍报告") {
-                        showColorBlindLab = true
-                    }
-                    hubRow(icon: "book.journaled.fill", color: .purple, title: "小说世界观设定库",
-                           desc: "六类设定条目、关联高亮、事件时间线与 AI 设定生成") {
-                        showWorldBuilder = true
-                    }
-                    hubRow(icon: "character.book.closed.fill", color: .red, title: "诗词成语积累卡",
-                           desc: "诗词成语卡片、每日一签、翻面复习、填空挑战与 AI 赏析") {
-                        showPoetryDeck = true
-                    }
-                    hubRow(icon: "maze.fill", color: .green, title: "迷宫算法实验室",
-                           desc: "DFS/Kruskal/Prim 迷宫生成动画、BFS/A* 寻路与算法对比") {
-                        showMazeLab = true
-                    }
-                    hubRow(icon: "moon.circle.fill", color: .cyan, title: "农历节气日历",
-                           desc: "农历换算月历、24 节气、传统节日、干支生肖与黄历卡") {
-                        showLunarCalendar = true
-                    }
-                    hubRow(icon: "metronome", color: .mint, title: "音乐节拍器",
-                           desc: "BPM 调节、拍号重音、Tap Tempo、摆锤动画与渐快练习") {
-                        showMetronome = true
-                    }
-                    hubRow(icon: "music.note.list", color: .pink, title: "歌单与播放队列",
-                           desc: "歌单 CRUD、曲目排序、音乐库接入、智能歌单与统计") {
-                        showPlaylistMaker = true
-                    }
-                }
+// [已隐藏-生活娱乐]                 Section("round10 续·新能力") {
+// [已隐藏-生活娱乐]                     hubRow(icon: "cup.and.saucer.fill", color: .brown, title: "咖啡手冲计时器",
+// [已隐藏-生活娱乐]                            desc: "四种手冲方案分段注水、粉水比换算、冲煮日志与评分") {
+// [已隐藏-生活娱乐]                         showBrewTimer = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "book.closed.fill", color: .orange, title: "菜谱管理",
+// [已隐藏-生活娱乐]                            desc: "菜谱库、分步做饭模式、购物清单合并与今天吃什么") {
+// [已隐藏-生活娱乐]                         showRecipeBox = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "qrcode", color: .indigo, title: "艺术二维码设计器",
+// [已隐藏-生活娱乐]                            desc: "二维码矩阵采样、圆点渐变重绘、中心 Logo 与样式预设") {
+// [已隐藏-生活娱乐]                         showArtQR = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "eye.circle", color: .blue, title: "色觉模拟实验室",
+// [已隐藏-生活娱乐]                            desc: "三类色盲模拟、WCAG 对比度判定、区分度诊断与无障碍报告") {
+// [已隐藏-生活娱乐]                         showColorBlindLab = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "book.journaled.fill", color: .purple, title: "小说世界观设定库",
+// [已隐藏-生活娱乐]                            desc: "六类设定条目、关联高亮、事件时间线与 AI 设定生成") {
+// [已隐藏-生活娱乐]                         showWorldBuilder = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "character.book.closed.fill", color: .red, title: "诗词成语积累卡",
+// [已隐藏-生活娱乐]                            desc: "诗词成语卡片、每日一签、翻面复习、填空挑战与 AI 赏析") {
+// [已隐藏-生活娱乐]                         showPoetryDeck = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "maze.fill", color: .green, title: "迷宫算法实验室",
+// [已隐藏-生活娱乐]                            desc: "DFS/Kruskal/Prim 迷宫生成动画、BFS/A* 寻路与算法对比") {
+// [已隐藏-生活娱乐]                         showMazeLab = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "moon.circle.fill", color: .cyan, title: "农历节气日历",
+// [已隐藏-生活娱乐]                            desc: "农历换算月历、24 节气、传统节日、干支生肖与黄历卡") {
+// [已隐藏-生活娱乐]                         showLunarCalendar = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "metronome", color: .mint, title: "音乐节拍器",
+// [已隐藏-生活娱乐]                            desc: "BPM 调节、拍号重音、Tap Tempo、摆锤动画与渐快练习") {
+// [已隐藏-生活娱乐]                         showMetronome = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                     hubRow(icon: "music.note.list", color: .pink, title: "歌单与播放队列",
+// [已隐藏-生活娱乐]                            desc: "歌单 CRUD、曲目排序、音乐库接入、智能歌单与统计") {
+// [已隐藏-生活娱乐]                         showPlaylistMaker = true
+// [已隐藏-生活娱乐]                     }
+// [已隐藏-生活娱乐]                 }
 
                 Section("round11 新能力") {
                     hubRow(icon: "square.on.circle", color: .cyan, title: "液态玻璃材质实验室",
@@ -1038,6 +1046,7 @@ struct FeaturesHubView: View {
             .sheet(isPresented: $showChartStudioLab) { ChartStudioLabView() }
             .sheet(isPresented: $showFileOpsLab) { FileOpsLabView() }
             .sheet(isPresented: $showWidgetLayoutLab) { WidgetLayoutLabView() }
+            .sheet(isPresented: $showSuperAgent) { SuperAgentView().environmentObject(vm) }
         }
     }
 

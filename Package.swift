@@ -373,7 +373,9 @@ let package = Package(
                 "Views/FileOpsLabCore.swift",
                 "Views/FileOpsLabView.swift",
                 "Views/WidgetLayoutLabCore.swift",
-                "Views/WidgetLayoutLabView.swift"
+                "Views/WidgetLayoutLabView.swift",
+                "Services/SuperAgentCore.swift",
+                "Views/SuperAgentView.swift"
             ]
         )
     ]
