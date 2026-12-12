@@ -181,14 +181,16 @@ actor LlamaEngine: LocalInferenceEngine {
         var i = 0
         while i < toks.count {
             let n = min(2048, toks.count - i)
-            let chunk = Array(toks[i..<(i+n)])
-            var b = chunk.withUnsafeMutableBufferPointer { buf in
-                llama_batch_get_one(buf.baseAddress, Int32(n))
+            var chunk = Array(toks[i..<(i+n)])
+            // 必须在闭包内 decode：batch.token/pos 指向 buf 内存，闭包结束即释放
+            let ok = chunk.withUnsafeMutableBufferPointer { buf -> Bool in
+                var b = llama_batch_get_one(buf.baseAddress, Int32(n))
+                if let p = b.pos {
+                    for j in 0..<n { p[j] = startPos + Int32(i) + Int32(j) }
+                }
+                return llama_decode(ctx, b) == 0
             }
-            if let p = b.pos {
-                for j in 0..<n { p[j] = startPos + Int32(i) + Int32(j) }
-            }
-            if llama_decode(ctx, b) != 0 { throw EngineError.decodeFailed }
+            if !ok { throw EngineError.decodeFailed }
             i += n
         }
     }
