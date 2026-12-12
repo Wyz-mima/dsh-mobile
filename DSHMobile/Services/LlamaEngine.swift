@@ -18,10 +18,17 @@ actor LlamaEngine: LocalInferenceEngine {
     private(set) var config = InferenceConfig()
 
     // C 指针（仅本 actor 访问）
+    // 指针类型照抄 llama.cpp 官方 llama.swiftui/LibLlama.swift：
+    // model/context/vocab 是 OpaquePointer，sampler 是 UnsafeMutablePointer<llama_sampler>
     private var model: OpaquePointer?
     private var ctx: OpaquePointer?
-    private var sampler: OpaquePointer?
-    private var vocab: UnsafePointer<llama_vocab>?
+    private var sampler: UnsafeMutablePointer<llama_sampler>?
+    private var vocab: OpaquePointer?
+
+    // 增量 prefill 状态：缓存已进 KV 的 token 序列 + 当前 KV 的位置游标
+    // 多轮对话只 decode 新增 token，避免每轮 O(N²) 重算历史
+    private var cachedTokens: [llama_token] = []
+    private var kvPos: Int32 = 0
 
     // MARK: - 加载
 
@@ -72,13 +79,15 @@ actor LlamaEngine: LocalInferenceEngine {
         guard let smpl = llama_sampler_chain_init(sparams) else {
             throw EngineError.samplerFailed
         }
-        llama_sampler_chain_add(smpl, llama_sampler_init_penalties(Int32(config.repeatPenalty * 100), 1, 0, 0, 0))
+        llama_sampler_chain_add(smpl, llama_sampler_init_penalties(64, config.repeatPenalty, 0, 0))
         llama_sampler_chain_add(smpl, llama_sampler_init_top_k(Int32(config.topK)))
         llama_sampler_chain_add(smpl, llama_sampler_init_top_p(config.topP, 1))
         llama_sampler_chain_add(smpl, llama_sampler_init_temp(config.temperature))
         llama_sampler_chain_add(smpl, llama_sampler_init_dist(UInt32(Date().timeIntervalSince1970)))
         self.sampler = smpl
 
+        self.cachedTokens = []
+        self.kvPos = 0
         self.isLoaded = true
     }
 
@@ -89,6 +98,7 @@ actor LlamaEngine: LocalInferenceEngine {
         if let c = ctx { llama_free(c) }
         if let m = model { llama_model_free(m) }
         sampler = nil; ctx = nil; model = nil; vocab = nil
+        cachedTokens = []; kvPos = 0
         isLoaded = false
     }
 
@@ -111,24 +121,33 @@ actor LlamaEngine: LocalInferenceEngine {
         guard ntok > 0 else { throw EngineError.tokenizeFailed }
         tokens = Array(tokens.prefix(Int(ntok)))
 
-        // 2. prefill：逐批喂入
-        var pos: Int32 = 0
-        var i = 0
-        while i < tokens.count {
-            let n = min(2048, tokens.count - i)
-            let batch = tokens[i..<(i+n)].withUnsafeMutableBufferPointer { buf in
-                llama_batch_get_one(buf.baseAddress, Int32(n))
-            }
-            if llama_decode(ctx, batch) != 0 { throw EngineError.decodeFailed }
-            i += n
-            pos += Int32(n)
+        // 2. 增量 prefill 魔改：找与缓存的最长公共前缀，只 decode 新增部分
+        //    多轮对话历史不变时，公共前缀 = 全部历史，只需 decode 新的一句 → 从 O(N²) 降到 O(新增)
+        var common = longestCommonPrefix(tokens, cachedTokens)
+
+        // 上下文溢出保护：预计 token 数超 n_ctx 时全清重来（稳妥，避免 KV 越界）
+        if common + tokens.count + config.maxTokens > config.contextSize {
+            llama_kv_self_clear(ctx)
+            common = 0
+            cachedTokens = []
         }
 
-        // 3. decode 循环
+        if common < cachedTokens.count {
+            // 前缀分叉（换话题/删历史）：裁掉 KV 中分叉点之后的部分
+            _ = llama_kv_self_seq_rm(ctx, 0, Int32(common), -1)
+        }
+        var pos = Int32(common)
+        if common < tokens.count {
+            let newPart = Array(tokens[common...])
+            try decodeBatch(newPart, startPos: pos, ctx: ctx)
+            pos += Int32(newPart.count)
+        }
+
+        // 3. decode 循环：显式 pos 递增（修复原来 pos 恒为 0 导致 token 互相覆盖的 bug）
         var output = ""
+        var generated: [llama_token] = []
         for _ in 0..<config.maxTokens {
             let token = llama_sampler_sample(sampler, ctx, -1)
-            // EOS 判断
             if llama_vocab_is_eog(vocab, token) { break }
 
             var buf = [CChar](repeating: 0, count: 128)
@@ -138,14 +157,48 @@ actor LlamaEngine: LocalInferenceEngine {
                 output += piece
                 onToken(piece)
             }
+            generated.append(token)
 
-            let batch = llama_batch_get_one(&token, 1)
-            if llama_decode(ctx, batch) != 0 { break }
+            // 用显式 pos 喂回，KV 位置递增，不被覆盖
+            var t = token
+            let batch = llama_batch_get_one(&t, 1)
+            var b = batch
+            if let p = b.pos { p[0] = pos }
+            if llama_decode(ctx, b) != 0 { break }
             pos += 1
         }
 
+        // 4. 更新缓存 = 本轮 prompt + 本轮生成，供下一轮增量复用
+        cachedTokens = tokens + generated
+        kvPos = pos
+
         llama_sampler_reset(sampler)
         return output
+    }
+
+    /// 逐批 decode，显式指定起始 pos（llama_batch_get_one 默认 pos 从 0 开始，必须覆盖）
+    private func decodeBatch(_ toks: [llama_token], startPos: Int32, ctx: OpaquePointer) throws {
+        var i = 0
+        while i < toks.count {
+            let n = min(2048, toks.count - i)
+            let chunk = Array(toks[i..<(i+n)])
+            var b = chunk.withUnsafeMutableBufferPointer { buf in
+                llama_batch_get_one(buf.baseAddress, Int32(n))
+            }
+            if let p = b.pos {
+                for j in 0..<n { p[j] = startPos + Int32(i) + Int32(j) }
+            }
+            if llama_decode(ctx, b) != 0 { throw EngineError.decodeFailed }
+            i += n
+        }
+    }
+
+    /// 最长公共前缀长度
+    private func longestCommonPrefix(_ a: [llama_token], _ b: [llama_token]) -> Int {
+        let m = min(a.count, b.count)
+        var i = 0
+        while i < m && a[i] == b[i] { i += 1 }
+        return i
     }
 
     // MARK: - 错误
